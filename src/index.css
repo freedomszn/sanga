@@ -88,12 +88,12 @@ header { position: sticky; top: 0; z-index: 30; background: var(--paper);
 .wordmark .dot { width: 8px; height: 8px; background: var(--orange);
   flex: none; order: 2; }
 nav.main { display: flex; gap: 30px; align-items: center; }
-nav.main button { font-weight: 500; color: var(--body); padding: 6px 0;
-  border-bottom: 2px solid transparent;
-  transition: color .18s var(--ease-out), border-color .18s var(--ease-out); }
+nav.main button { position: relative; font-weight: 500; color: var(--body);
+  padding: 6px 0; transition: color .18s var(--ease-out); }
+.nav-line { position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 2px; background: var(--orange); }
 nav.main button:hover { color: var(--green-950); }
-nav.main button.active { color: var(--green-950); font-weight: 600;
-  border-bottom-color: var(--orange); }
+nav.main button.active { color: var(--green-950); font-weight: 600; }
 .header-next { font-family: var(--font-mono); font-size: 12px;
   letter-spacing: .06em; text-transform: uppercase; color: var(--grey); }
 #menuBtn { display: none; width: 44px; height: 44px; place-items: center;
@@ -236,7 +236,7 @@ nav.main button.active { color: var(--green-950); font-weight: 600;
 .cap-bar { display: block; height: 3px; background: var(--tile);
   margin-top: 14px; max-width: 280px; }
 .cap-bar i { display: block; height: 100%; background: var(--green-800);
-  transition: width .5s var(--ease-out); }
+  transform-origin: left; }
 .dep-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .dep-side { display: grid; justify-items: end; gap: 12px; }
 .dep-price { font-family: var(--font-display); font-size: 24px;

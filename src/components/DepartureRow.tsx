@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CAPACITY, FEE, type Departure, type Route } from "../data/routes";
 import { naira, pad2 } from "../lib/format";
 import { Arrow } from "./Arrow";
+import { springFirm, tap, tapRow } from "../lib/motion";
 
 interface Props {
   index: number;
@@ -65,8 +66,9 @@ export function DepartureRow(p: Props) {
   };
 
   return (
-    <div className="dep-card reveal">
-      <button className="dep-main" disabled={dead} aria-expanded={p.open}
+    <motion.div className="dep-card reveal" layout={!reduce}>
+      <motion.button className="dep-main" disabled={dead} aria-expanded={p.open}
+        whileTap={dead || reduce ? undefined : tapRow}
         onClick={p.onToggle}>
         <span>
           <span className="dep-time num">{d.time}</span>
@@ -74,7 +76,11 @@ export function DepartureRow(p: Props) {
             Uyo Main Terminal to {r.dest}
           </span>
           <span className="cap-bar" aria-hidden="true">
-            <i style={{ width: `${Math.round((d.left / CAPACITY) * 100)}%` }} />
+            <motion.i style={{ width: `${Math.round((d.left / CAPACITY) * 100)}%` }}
+              initial={{ scaleX: reduce ? 1 : 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={reduce ? { duration: 0 } : { ...springFirm, delay: 0.1 }} />
           </span>
         </span>
         <span className="dep-chips">
@@ -101,7 +107,7 @@ export function DepartureRow(p: Props) {
             </span>
           )}
         </span>
-      </button>
+      </motion.button>
 
       <AnimatePresence initial={false}>
         {p.open && !dead && (
@@ -109,8 +115,7 @@ export function DepartureRow(p: Props) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 0.55,
-              ease: [0.65, 0, 0.35, 1] }}>
+            transition={reduce ? { duration: 0 } : springFirm}>
             <div className="detail-in">
               <div>
                 <div className="spaces"
@@ -177,11 +182,12 @@ export function DepartureRow(p: Props) {
                 {error && <p className="error" role="alert">{error}</p>}
 
                 <div className="pay-row">
-                  <button className="cta" disabled={paying !== null}
+                  <motion.button className="cta" disabled={paying !== null}
+                    whileTap={reduce ? undefined : tap}
                     onClick={() => attempt("card")}>
                     {paying === "card" ? "Paying…" : `Pay ${naira(total)} by card`}
                     <span className="disc"><Arrow /></span>
-                  </button>
+                  </motion.button>
                   <button className="u-link" disabled={paying !== null}
                     onClick={() => attempt("transfer")}>
                     {paying === "transfer" ? "Paying…" : "Pay by transfer"}
@@ -199,6 +205,6 @@ export function DepartureRow(p: Props) {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

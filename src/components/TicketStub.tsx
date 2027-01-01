@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { FEE, type Ticket } from "../data/routes";
 import { naira } from "../lib/format";
+import { springSoft } from "../lib/motion";
 
 /** QR-style code, seeded from the ticket reference. */
 function QrCode({ seed }: { seed: string }) {
@@ -32,10 +33,14 @@ export function TicketStub({ ticket }: { ticket: Ticket }) {
   const reduce = useReducedMotion();
   const [copied, setCopied] = useState(false);
   const item = {
-    hidden: { opacity: 0, y: reduce ? 0 : 18 },
+    hidden: { opacity: 0, y: reduce ? 0 : 22 },
     show: { opacity: 1, y: 0 },
   };
-  const tr = { duration: reduce ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] as const };
+  const qrItem = {
+    hidden: { opacity: 0, y: reduce ? 0 : 26, rotate: reduce ? 0 : -2.5 },
+    show: { opacity: 1, y: 0, rotate: 0 },
+  };
+  const tr = reduce ? { duration: 0 } : springSoft;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(ticket.bookingRef);
@@ -63,7 +68,7 @@ export function TicketStub({ ticket }: { ticket: Ticket }) {
           Show this at boarding. A screenshot works.
         </motion.div>
       </div>
-      <motion.div className="qr-card" variants={item} transition={tr}>
+      <motion.div className="qr-card" variants={qrItem} transition={tr}>
         <QrCode seed={ticket.ticketRef} />
         <div className="ref num">{ticket.bookingRef}</div>
         <div className="ref dim num">{ticket.ticketRef}</div>

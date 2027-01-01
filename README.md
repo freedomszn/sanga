@@ -20,8 +20,12 @@ radii 12/20/24, Inter. Colour lives in src/styles/tokens.css.
 ## Stack
 
 - Vite + React 19 + TypeScript (strict)
-- `motion` — departure card expanding into hold/payment, view
-  transitions, ticket reveal, FAQ and mobile menu
+- `motion` (motion.dev) — the animation engine: shared-element nav
+  indicator (`layoutId`), layout-animated departure rows expanding
+  into hold/payment on springs, `AnimatePresence` view transitions,
+  scroll-linked next-bus board (`useScroll`), spring ticket reveal,
+  capacity bars, tap feedback. Shared springs in `src/lib/motion.ts`,
+  `MotionConfig reducedMotion="user"` at the root
 - `gsap` + ScrollTrigger — hero fade-rise and card reveals
 - `lenis` — smooth scrolling
 
@@ -60,3 +64,10 @@ tokens, no Tailwind): React Bits SplitFlapText + Magnet, Magic UI
 Marquee, Aceternity MovingBorder, Cult UI ShiftCard. Motion
 Primitives' registry blocks automated fetches (403), so no component
 was pulled from it yet; the namespace is registered for the CLI.
+
+Motion (https://motion.dev, docs https://motion.dev/docs/react) is
+connected as the animation source, not a shadcn registry: the
+`motion` package is installed and its patterns (layout animations,
+exit animations, scroll-linked values, springs, gestures) are the
+reference for how Sanga moves. It deliberately does not appear in
+`components.json`, which is registries only.

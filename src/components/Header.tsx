@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { View } from "../data/routes";
+import { springFirm, tap } from "../lib/motion";
 import { Arrow } from "./Arrow";
 import Magnet from "./ui/Magnet";
 
@@ -33,11 +34,16 @@ export function Header({ view, menuNext, onNavigate }: Props) {
           </button>
           <nav className="main" aria-label="Main">
             {NAV.map((n) => (
-              <button key={n.view} onClick={() => go(n.view)}
+              <motion.button key={n.view} onClick={() => go(n.view)}
+                whileTap={reduce ? undefined : tap}
                 aria-current={view === n.view ? "page" : undefined}
                 className={view === n.view ? "active" : ""}>
                 {n.label}
-              </button>
+                {view === n.view && (
+                  <motion.span className="nav-line" layoutId="nav-line"
+                    transition={reduce ? { duration: 0 } : springFirm} />
+                )}
+              </motion.button>
             ))}
           </nav>
           <p className="header-next num">{menuNext}</p>
@@ -80,10 +86,11 @@ export function Footer({ onNavigate }: { onNavigate: (v: View) => void }) {
         <p className="eyebrow on-deep">Ready when you are</p>
         <h2>Your space on the next bus is one booking away.</h2>
         <Magnet padding={60} magnetStrength={6} maxOffset={10}>
-          <button className="cta" onClick={() => onNavigate("book")}>
+          <motion.button className="cta" whileTap={tap}
+            onClick={() => onNavigate("book")}>
             Book a ride
             <span className="disc"><Arrow /></span>
-          </button>
+          </motion.button>
         </Magnet>
         <p className="footer-word" aria-hidden="true">SANGA</p>
         <div className="footer-bottom">

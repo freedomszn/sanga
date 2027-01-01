@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
+import { springSoft } from "./lib/motion";
 import Lenis from "lenis";
 import { nextDeparture, type Ticket, type View } from "./data/routes";
 import { Header, Footer } from "./components/Header";
@@ -48,7 +49,7 @@ export default function App() {
   };
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Header view={view} menuNext={menuNext} onNavigate={navigate} />
       <main>
         <AnimatePresence mode="wait" initial={false}>
@@ -56,7 +57,7 @@ export default function App() {
             initial={{ opacity: 0, y: reduce ? 0 : 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reduce ? 0 : -10 }}
-            transition={{ duration: reduce ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}>
+            transition={reduce ? { duration: 0 } : springSoft}>
             {view === "book" && (
               <Book routeIdx={routeIdx} day={day} ticket={ticket}
                 onRoute={setRouteIdx} onDay={setDay} onTicket={saveTicket}
@@ -75,6 +76,6 @@ export default function App() {
         </AnimatePresence>
       </main>
       <Footer onNavigate={navigate} />
-    </>
+    </MotionConfig>
   );
 }

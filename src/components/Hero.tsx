@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { tap } from "../lib/motion";
 import { FEE, ROUTES, type NextDeparture } from "../data/routes";
 import { naira, pad2 } from "../lib/format";
 import { Arrow } from "./Arrow";
@@ -58,6 +60,10 @@ interface Props {
  */
 export function Hero(p: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  /* Scroll-linked: the board drifts a touch slower than the page. */
+  const boardY = useTransform(scrollY, [0, 600], [0, reduce ? 0 : 28]);
   const now = useNow();
   const { next } = p;
 
@@ -101,7 +107,8 @@ export function Hero(p: Props) {
               your ticket at boarding. No account, no queue.
             </p>
           </div>
-          <aside className="next-board rise" aria-label="Next bus">
+          <motion.aside className="next-board rise" aria-label="Next bus"
+            style={{ y: boardY }}>
             <MovingBorder duration={11000} rx="14" ry="14" />
             <p className="next-board-label">Next departure</p>
             <div className="flap-wrap">
@@ -131,7 +138,7 @@ export function Hero(p: Props) {
             <p className="next-board-fare num">
               {naira(next.route.fare)} fare + {naira(FEE)} fee
             </p>
-          </aside>
+          </motion.aside>
         </div>
 
         <form className="search-card rise"
@@ -172,10 +179,11 @@ export function Hero(p: Props) {
             </select>
           </div>
           <Magnet padding={50} magnetStrength={7} maxOffset={9}>
-            <button className="cta" type="submit">
+            <motion.button className="cta" type="submit"
+              whileTap={reduce ? undefined : tap}>
               Search buses
               <span className="disc"><Arrow /></span>
-            </button>
+            </motion.button>
           </Magnet>
         </form>
       </div>
