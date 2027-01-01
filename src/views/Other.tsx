@@ -6,8 +6,6 @@ import {
 import { makeRef, naira } from "../lib/format";
 import { TicketStub } from "../components/TicketStub";
 import { Arrow } from "../components/Arrow";
-import { useRowReveals } from "../hooks/useRowReveals";
-import { ShiftCard } from "../components/ui/shift-card";
 
 /* My ticket: phone + reference, no account. */
 export function TicketView({ ticket }: { ticket: Ticket | null }) {
@@ -36,10 +34,9 @@ export function TicketView({ ticket }: { ticket: Ticket | null }) {
     <>
       <div className="page-head">
         <div className="page-head-in">
-          <p className="eyebrow">My ticket</p>
+          <p className="eyebrow">(my ticket)</p>
           <h2>Find your ticket</h2>
-          <p className="sub">Phone number and booking reference.
-            No account, no password.</p>
+          <p className="sub">Your phone number and booking reference.</p>
         </div>
       </div>
       <section>
@@ -100,11 +97,9 @@ export function WhatsAppView({ incoming, onTicket }: {
   const [input, setInput] = useState("");
   const [stage, setStage] = useState<Stage>({ step: "idle" });
   const [ticket, setTicket] = useState<Ticket | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const sentRef = useRef<string | null>(null);
   const reduce = useReducedMotion();
-  useRowReveals(rootRef, []);
 
   const say = (msg: string) =>
     setTimeout(() => setLines((l) => [...l, { who: "sanga", msg }]),
@@ -217,14 +212,13 @@ export function WhatsAppView({ incoming, onTicket }: {
     <>
       <div className="page-head">
         <div className="page-head-in">
-          <p className="eyebrow">WhatsApp booking</p>
-          <h2>Book in plain words</h2>
-          <p className="sub">Say where you are going. Sanga holds your
-            space, takes payment, and sends your ticket, all in chat.</p>
+          <p className="eyebrow">(whatsapp)</p>
+          <h2>Book by chat</h2>
+          <p className="sub">Say where you are going. That is all.</p>
         </div>
       </div>
       <section>
-        <div className="wrap" ref={rootRef}>
+        <div className="wrap">
           <div className="chat" aria-live="polite">
             <AnimatePresence initial={false}>
               {lines.map((l, i) => (
@@ -251,7 +245,7 @@ export function WhatsAppView({ incoming, onTicket }: {
             <input autoComplete="off" value={input}
               aria-label="Message Sanga"
               onChange={(e) => setInput(e.target.value)}
-              placeholder="I want to go to UNIUYO tomorrow morning" />
+              placeholder="I want to go to Eket" />
             <button className="cta" type="submit">
               Send
               <span className="disc"><Arrow /></span>
@@ -274,8 +268,6 @@ const ARMS: [string, string][] = [
 ];
 
 export function CompanyView({ ticket }: { ticket: Ticket | null }) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  useRowReveals(rootRef, [ticket?.bookingRef]);
 
   const events: [string, string, number][] = ticket ? [
     ["Agency credited", `${ticket.bookingRef} · fare`, ticket.fare],
@@ -292,23 +284,22 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
   const capTotal = today.reduce((s, t) => s + t.capacity, 0);
 
   return (
-    <div ref={rootRef}>
+    <div>
       <div className="page-head">
         <div className="page-head-in">
-          <p className="eyebrow">Company</p>
-          <h2>One company, four arms</h2>
-          <p className="sub">Bank, checkout, transport and WhatsApp,
-            running on one ledger.</p>
+          <p className="eyebrow">(company)</p>
+          <h2>Sanga, behind the scenes</h2>
+          
         </div>
       </div>
       <section>
         <div className="wrap">
           <div className="arm-grid">
-            {ARMS.map(([a, b], i) => (
-              <ShiftCard key={a} className="arm-card"
-                top={<p className="arm-idx num">{String(i + 1).padStart(2, "0")} / 04</p>}
-                middle={<><h3>Sanga {a}</h3><p>{b}</p></>}
-                bottom={<p className="arm-hint">One ledger, every arm.</p>} />
+            {ARMS.map(([a, b]) => (
+              <div key={a} className="arm-card">
+                <h3>Sanga {a}</h3>
+                <p>{b}</p>
+              </div>
             ))}
           </div>
         </div>
@@ -316,8 +307,8 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
       <section className="band">
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">Today</p>
-            <h2>Today at the terminal</h2>
+            <p className="eyebrow">(today)</p>
+            <h2>Today</h2>
             <p className="sub num">
               {soldTotal} of {capTotal} spaces sold across five routes.
             </p>
@@ -333,9 +324,6 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
                   </div>
                 </div>
                 <span className="sold num">{sold}/{capacity} sold</span>
-                <div className="sold-bar" aria-hidden="true">
-                  <i style={{ width: `${Math.round((sold / capacity) * 100)}%` }} />
-                </div>
               </div>
             ))}
           </div>
@@ -344,10 +332,9 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
       <section>
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">Ledger</p>
-            <h2>Fare and fee, split clean</h2>
-            <p className="sub">Every booking splits the agency fare
-              from the Sanga fee the moment it is paid.</p>
+            <p className="eyebrow">(ledger)</p>
+            <h2>Where the money goes</h2>
+            
           </div>
           <div className="ledger-card">
             {events.length === 0

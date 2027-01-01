@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CAPACITY, FEE, type Departure, type Route } from "../data/routes";
+import { FEE, type Departure, type Route } from "../data/routes";
 import { naira, pad2 } from "../lib/format";
 import { Arrow } from "./Arrow";
-import { springFirm, tap, tapRow } from "../lib/motion";
 
 interface Props {
   index: number;
@@ -19,11 +18,7 @@ interface Props {
 
 const HOLD_SECONDS = 600;
 
-/**
- * One departure card. Time, route chips, spaces, price, pill action.
- * Expands (motion height) into the hold: spaces diagram, fare/fee
- * split, guest fields, 10-minute clock, payment.
- */
+/** One departure. Time, spaces, price, Book. Opens into hold + pay. */
 export function DepartureRow(p: Props) {
   const { route: r, departure: d } = p;
   const sold = d.left === 0 || d.left < p.seats;
@@ -56,9 +51,9 @@ export function DepartureRow(p: Props) {
 
   const attempt = (method: "card" | "transfer") => {
     if (expired) { setError("The hold ran out. Hold the space again."); return; }
-    if (!name.trim()) { setError("Your name, so the ticket has a name on it."); nameRef.current?.focus(); return; }
+    if (!name.trim()) { setError("Enter your name."); nameRef.current?.focus(); return; }
     if (phone.replace(/\D/g, "").length < 7) {
-      setError("A phone number we can find the ticket with."); return;
+      setError("Enter your phone number."); return;
     }
     setError(null);
     setPaying(method);
@@ -66,48 +61,32 @@ export function DepartureRow(p: Props) {
   };
 
   return (
-    <motion.div className="dep-card reveal" layout={!reduce}>
-      <motion.button className="dep-main" disabled={dead} aria-expanded={p.open}
-        whileTap={dead || reduce ? undefined : tapRow}
-        onClick={p.onToggle}>
-        <span>
-          <span className="dep-time num">{d.time}</span>
-          <span className="dep-meta" style={{ display: "block" }}>
-            Uyo Main Terminal to {r.dest}
-          </span>
-          <span className="cap-bar" aria-hidden="true">
-            <motion.i style={{ width: `${Math.round((d.left / CAPACITY) * 100)}%` }}
-              initial={{ scaleX: reduce ? 1 : 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={reduce ? { duration: 0 } : { ...springFirm, delay: 0.1 }} />
-          </span>
-        </span>
-        <span className="dep-chips">
-          <span className="chip soft">Route {r.code}</span>
-          <span className="chip grey">ICB-{r.code}</span>
-          {p.gone
-            ? <span className="chip grey">Gone</span>
-            : d.left === 0
-              ? <span className="chip grey">Sold out</span>
-              : <span className={`chip${d.left <= 5 ? " low" : ""}`}>
-                  {d.left} spaces left
-                </span>}
-        </span>
-        <span className="dep-side">
-          <span className="dep-price num">{naira(total)}
-            <small>{p.seats > 1
-              ? `${naira(r.fare)} × ${p.seats} + ${naira(FEE)} fee`
-              : `${naira(r.fare)} fare + ${naira(FEE)} fee`}</small>
-          </span>
-          {!dead && (
-            <span className="hold-pill">
-              {p.open ? "Close" : p.seats > 1 ? `Hold ${p.seats} spaces` : "Hold space"}
-              <span className="disc"><Arrow /></span>
-            </span>
-          )}
-        </span>
-      </motion.button>
+    <div className={`dep-card${p.open ? " open" : ""}`}>
+      <div className="dep-main">
+        <div>
+          <div className="dep-time num">{d.time}</div>
+          <div className="dep-route">Uyo Main Terminal to {r.dest}</div>
+        </div>
+        {p.gone
+          ? <span className="dep-spaces out">Gone</span>
+          : d.left === 0
+            ? <span className="dep-spaces out">Sold out</span>
+            : <span className={`dep-spaces${d.left <= 5 ? " low" : ""}`}>
+                {d.left} spaces left
+              </span>}
+        <div className="dep-price num">{naira(total)}
+          <small>{p.seats > 1
+            ? `${naira(r.fare)} × ${p.seats} + ${naira(FEE)} fee`
+            : `${naira(r.fare)} fare + ${naira(FEE)} fee`}</small>
+        </div>
+        {!dead && (
+          <button className="cta dep-book" aria-expanded={p.open}
+            onClick={p.onToggle}>
+            {p.open ? "Close" : "Book"}
+            <span className="disc"><Arrow /></span>
+          </button>
+        )}
+      </div>
 
       <AnimatePresence initial={false}>
         {p.open && !dead && (
@@ -115,52 +94,42 @@ export function DepartureRow(p: Props) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={reduce ? { duration: 0 } : springFirm}>
+            transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}>
             <div className="detail-in">
               <div>
-                <div className="spaces"
-                  aria-label={`${d.left} of ${CAPACITY} spaces left`}>
-                  {Array.from({ length: CAPACITY }, (_, k) => {
-                    const heldFrom = CAPACITY - d.left;
-                    if (k >= heldFrom && k < heldFrom + p.seats)
-                      return <i key={k} className="held" title="Held for you" />;
-                    if (k >= heldFrom)
-                      return <i key={k} title="Available" />;
-                    return <i key={k} className="taken" title="Taken" />;
-                  })}
-                </div>
-                <p className="spaces-key">
-                  Dashed is held for you, outline is available, hatched
-                  is taken. A ticket is space on the bus; a specific
-                  seat is not promised until the agency confirms its rule.
-                </p>
                 {expired ? (
-                  <p className="hold-line">
-                    The hold ran out, the space went back.
-                    <button className="u-link" onClick={rehold}>
-                      Hold it again
-                    </button>
-                  </p>
+                  <>
+                    <p className="hold-line">The hold ran out.</p>
+                    <p className="hold-note">
+                      <button className="u-link" onClick={rehold}>
+                        Hold it again
+                      </button>
+                    </p>
+                  </>
                 ) : (
-                  <p className="hold-line">
-                    {p.seats > 1 ? `${p.seats} spaces` : "Space"} held for you
-                    <span className="clock num" role="timer"
-                      aria-label={`${Math.floor(holdLeft / 60)} minutes ${holdLeft % 60} seconds left on the hold`}>
-                      <span aria-hidden="true">
+                  <>
+                    <p className="hold-line">
+                      {p.seats > 1 ? `${p.seats} spaces` : "Space"} held for you
+                      <span className="clock num" role="timer"
+                        aria-label={`${Math.floor(holdLeft / 60)} minutes ${holdLeft % 60} seconds left`}>
                         {pad2(Math.floor(holdLeft / 60))}:{pad2(holdLeft % 60)}
                       </span>
-                    </span>
-                  </p>
+                    </p>
+                    <p className="hold-note">
+                      Pay within 10 minutes and the space is yours.
+                      Your ticket is space on the bus.
+                    </p>
+                  </>
                 )}
               </div>
               <div>
                 <div className="split">
-                  <span>Fare to the agency{p.seats > 1 ? ` × ${p.seats}` : ""}</span>
+                  <span>Fare{p.seats > 1 ? ` × ${p.seats}` : ""}</span>
                   <b className="num">{naira(r.fare * p.seats)}</b>
                 </div>
                 <div className="split"><span>Sanga fee</span>
                   <b className="num">{naira(FEE)}</b></div>
-                <div className="split total"><span>Total, locked</span>
+                <div className="split total"><span>Total</span>
                   <b className="num">{naira(total)}</b></div>
 
                 <div className="guest">
@@ -182,12 +151,11 @@ export function DepartureRow(p: Props) {
                 {error && <p className="error" role="alert">{error}</p>}
 
                 <div className="pay-row">
-                  <motion.button className="cta" disabled={paying !== null}
-                    whileTap={reduce ? undefined : tap}
+                  <button className="cta" disabled={paying !== null}
                     onClick={() => attempt("card")}>
-                    {paying === "card" ? "Paying…" : `Pay ${naira(total)} by card`}
+                    {paying === "card" ? "Paying…" : `Pay ${naira(total)}`}
                     <span className="disc"><Arrow /></span>
-                  </motion.button>
+                  </button>
                   <button className="u-link" disabled={paying !== null}
                     onClick={() => attempt("transfer")}>
                     {paying === "transfer" ? "Paying…" : "Pay by transfer"}
@@ -205,6 +173,6 @@ export function DepartureRow(p: Props) {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }

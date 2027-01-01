@@ -1,68 +1,32 @@
 /*
-  Sanga design tokens — Akwa Ibom State colours, constrained.
-  Freedom, 1 Jan 2027: white, orange and green; minimal, complementary,
-  aesthetically pleasing. Proportion law is roughly 60-30-10:
-  warm white carries the app, deep green gives structure and trust,
-  refined transport orange is the single accent for action, selection
-  and urgency. Every colour has one job; no other hues enter.
+  Sanga tokens — Greenora system, AKS colours.
+  Studied 1 Jan 2027 from greenora.framer.website live CSS:
+  Geist 500 almost everywhere; headlines 58/46/36px, -.038em, 104%;
+  section titles 44/36/28px, -.03em; body 15-17px, -.01em, 150%;
+  small 13-15px; ink #050505; bands #f5f5f5; deep green #0f2a1f;
+  neon #41f241 CTA pill with white arrow disc; sections padded
+  100px 40px, gaps 40/60/100, container 1200px; parenthesised
+  lowercase eyebrows; grey cards, generous radii.
+  Sanga keeps that system. Neon becomes constrained AKS orange;
+  ground white, panels deep green. White / orange / green only.
 */
 :root {
-  /* Ground: warm white, never blue-white */
-  --paper: #fdfbf7;
   --white: #ffffff;
-  --band: #f7f2e9;
-  --card-warm: #fbf8f1;
-
-  /* Structure: deep AKS green */
-  --green-950: #082a1c;
-  --green-900: #0e3b26;
-  --green-800: #14532d;
-  --green-100: #e7f0e9;
-  --green-050: #f0f5f0;
-
-  /* Accent: refined transport orange, constrained */
+  --band: #f5f5f5;
+  --ink: #050505;
+  --body: #4a4a4a;
+  --grey: #8a8a8a;
+  --line: #e6e6e6;
+  --green: #0f2a1f;
+  --green-soft: #e8efea;
   --orange: #c94a12;
   --orange-hover: #b23f0e;
-  --orange-on-dark: #f08a4b;
-  --orange-100: #fbe9dd;
-  --orange-050: #fdf3ec;
-
-  /* Warm neutrals derived from the paper, not default grey */
-  --ink: #17211b;
-  --body: #4f574f;
-  --grey: #6d7268;
-  --faint: #96998d;
-  --line: #e7dfd2;
-  --line-strong: #d8cdb9;
-  --tile: #efe8da;
-
-  /* Error uses the orange family, darkened; no new hue */
+  --orange-soft: #fdf0e7;
   --error: #a83a0d;
-
-  /* One spacing rhythm, one radius family, warm earned shadows */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
-  --space-24: 96px;
-  --radius-input: 6px;
-  --radius-card: 10px;
-  --radius-panel: 14px;
-  --radius-pill: 999px;
-  --shadow-card: 0 1px 2px rgba(62, 45, 24, .04),
-    0 12px 32px rgba(62, 45, 24, .06);
-  --shadow-lift: 0 2px 4px rgba(62, 45, 24, .05),
-    0 20px 44px rgba(62, 45, 24, .10);
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
-}
-
-:root {
-  --font-display: "Archivo", Inter, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --pill: 999px;
+  --shadow: 0 1px 2px rgba(5,5,5,.04), 0 16px 40px rgba(5,5,5,.06);
+  --ease: cubic-bezier(.22,1,.36,1);
+  --font: "Geist", system-ui, sans-serif;
 }
