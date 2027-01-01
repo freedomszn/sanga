@@ -1,23 +1,63 @@
 /*
-  Sanga design tokens — Greenora system, tailored to a bus booking
-  product (Freedom, 1 Jan 2027: "try greenora now", real app, only
-  money is test). Deep green panels, white/#F5F5F5 bands, grey cards.
-  Accent experiment: Greenora's neon #41F241 was confirmed by Freedom
-  as the bad, non-complementing colour, so the bright green is tuned
-  down to a fresh green that sits with the deep green.
+  Sanga design tokens — Akwa Ibom State colours, constrained.
+  Freedom, 1 Jan 2027: white, orange and green; minimal, complementary,
+  aesthetically pleasing. Proportion law is roughly 60-30-10:
+  warm white carries the app, deep green gives structure and trust,
+  refined transport orange is the single accent for action, selection
+  and urgency. Every colour has one job; no other hues enter.
 */
 :root {
-  --deep: #0f2a1f;
-  --deep-2: #16382a;
-  --accent: #34c86b; /* tuned fresh green, not raw neon #41F241 */
-  --accent-soft: #e3f6ea;
-  --ink: #050505;
-  --body: #555555;
-  --grey: #666666;
-  --faint: #888888;
-  --band: #f5f5f5;
-  --card-grey: #f0f0f0;
-  --tile: #e0e0e0;
-  --line: #e6e6e6;
+  /* Ground: warm white, never blue-white */
+  --paper: #fdfbf7;
   --white: #ffffff;
+  --band: #f7f2e9;
+  --card-warm: #fbf8f1;
+
+  /* Structure: deep AKS green */
+  --green-950: #082a1c;
+  --green-900: #0e3b26;
+  --green-800: #14532d;
+  --green-100: #e7f0e9;
+  --green-050: #f0f5f0;
+
+  /* Accent: refined transport orange, constrained */
+  --orange: #c94a12;
+  --orange-hover: #b23f0e;
+  --orange-on-dark: #f08a4b;
+  --orange-100: #fbe9dd;
+  --orange-050: #fdf3ec;
+
+  /* Warm neutrals derived from the paper, not default grey */
+  --ink: #17211b;
+  --body: #4f574f;
+  --grey: #6d7268;
+  --faint: #96998d;
+  --line: #e7dfd2;
+  --line-strong: #d8cdb9;
+  --tile: #efe8da;
+
+  /* Error uses the orange family, darkened; no new hue */
+  --error: #a83a0d;
+
+  /* One spacing rhythm, one radius family, warm earned shadows */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-input: 12px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(62, 45, 24, .04),
+    0 12px 32px rgba(62, 45, 24, .06);
+  --shadow-lift: 0 2px 4px rgba(62, 45, 24, .05),
+    0 20px 44px rgba(62, 45, 24, .10);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ROUTES, type NextDeparture } from "../data/routes";
+import { FEE, ROUTES, type NextDeparture } from "../data/routes";
 import { naira, pad2 } from "../lib/format";
 import { Arrow } from "./Arrow";
 
@@ -49,9 +49,9 @@ interface Props {
 }
 
 /**
- * Deep-green hero panel with the white booking search card inside,
- * Greenora structure tailored to a bus terminal: from, destination,
- * day, spaces, search. Next-bus line carries the live countdown.
+ * Warm-white hero: booking copy, one deep-green next-bus board, and
+ * the white search card. Orange is reserved for Uyo, countdown and
+ * the search action.
  */
 export function Hero(p: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -74,9 +74,9 @@ export function Hero(p: Props) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rise = el.querySelectorAll(".rise");
     const ctx = gsap.context(() => {
-      gsap.fromTo(rise, { opacity: 0, y: 28 },
-        { opacity: 1, y: 0, duration: 0.9, ease: "power3.out",
-          stagger: 0.12 });
+      gsap.fromTo(rise, { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.68, ease: "power3.out",
+          stagger: 0.08 });
     }, el);
     const safety = setTimeout(
       () => gsap.set(rise, { opacity: 1, y: 0 }), 1800);
@@ -86,30 +86,41 @@ export function Hero(p: Props) {
   return (
     <div className="hero-band">
       <div className="hero" ref={rootRef}>
-        <p className="eyebrow on-deep rise">(book your ride)</p>
-        <h1 className="rise">
-          Book your bus ride from <span className="hl">Uyo</span>, before
-          the terminal.
-        </h1>
-        <p className="hero-sub rise">
-          Ibom City Bus departures from Uyo Main Terminal. Pick a
-          destination, hold your space for 10 minutes, pay, and show
-          your ticket at boarding. No account, no queue.
-        </p>
-        <div className="next-line rise">
-          <span className="chip soft num">
-            Next bus {next.time} to {next.route.short}
-          </span>
-          <span className="chip num">{next.left} spaces left</span>
-          <span className="countdown num" role="timer"
-            aria-label={`Departs in ${spoken}`}>
-            {parts.map(([v, u], i) => (
-              <span key={u}>
-                <Rolling text={v} /><span className="unit">{u}</span>
-                {i < parts.length - 1 && <span> : </span>}
+        <div className="hero-main">
+          <div>
+            <p className="eyebrow rise">(book your ride)</p>
+            <h1 className="rise">
+              Book your bus ride from <span className="hl">Uyo</span>, before
+              the terminal.
+            </h1>
+            <p className="hero-sub rise">
+              Ibom City Bus departures from Uyo Main Terminal. Pick a
+              destination, hold your space for 10 minutes, pay, and show
+              your ticket at boarding. No account, no queue.
+            </p>
+          </div>
+          <aside className="next-board rise" aria-label="Next bus">
+            <p className="next-board-label">Next bus</p>
+            <p className="next-board-time num">{next.time}</p>
+            <p className="next-board-route">
+              Uyo Main Terminal to {next.route.dest}
+            </p>
+            <div className="next-board-row">
+              <span className="chip num">{next.left} spaces left</span>
+              <span className="countdown num" role="timer"
+                aria-label={`Departs in ${spoken}`}>
+                {parts.map(([v, u], i) => (
+                  <span key={u}>
+                    <Rolling text={v} /><span className="unit">{u}</span>
+                    {i < parts.length - 1 && <span> : </span>}
+                  </span>
+                ))}
               </span>
-            ))}
-          </span>
+            </div>
+            <p className="next-board-fare num">
+              {naira(next.route.fare)} fare + {naira(FEE)} fee
+            </p>
+          </aside>
         </div>
 
         <form className="search-card rise"

@@ -21,7 +21,7 @@ interface Props {
   onWhatsAppBook: (msg: string) => void;
 }
 
-/** Count-up stat, Greenora motion, once on view. */
+/** Count-up stat, restrained motion, once on view. */
 function CountUp({ value, prefix = "", suffix = "" }: {
   value: number; prefix?: string; suffix?: string;
 }) {
@@ -305,7 +305,7 @@ export function Book(p: Props) {
           <div className="faq">
             {FAQ.map(([q, a], i) => (
               <div className={`faq-item${faqOpen === i ? " open" : ""}`}
-                key={q} style={{ background: "var(--band)" }}>
+                key={q}>
                 <button className="faq-q" aria-expanded={faqOpen === i}
                   onClick={() => setFaqOpen(faqOpen === i ? null : i)}>
                   {q}

@@ -35,7 +35,7 @@ export function TicketView({ ticket }: { ticket: Ticket | null }) {
     <>
       <div className="page-head">
         <div className="page-head-in">
-          <p className="eyebrow on-deep">(my ticket)</p>
+          <p className="eyebrow">(my ticket)</p>
           <h2>Find your ticket</h2>
           <p className="sub">Phone number and booking reference.
             No account, no password.</p>
@@ -75,7 +75,7 @@ export function TicketView({ ticket }: { ticket: Ticket | null }) {
 }
 
 /*
-  WhatsApp booking in the Greenora system: chat cards, quick-reply
+  WhatsApp booking in the AKS system: chat cards, quick-reply
   pills. Full flow: destination, time, hold, name and phone, pay,
   ticket.
 */
@@ -216,7 +216,7 @@ export function WhatsAppView({ incoming, onTicket }: {
     <>
       <div className="page-head">
         <div className="page-head-in">
-          <p className="eyebrow on-deep">(whatsapp booking)</p>
+          <p className="eyebrow">(whatsapp booking)</p>
           <h2>Book in plain words</h2>
           <p className="sub">Say where you are going. Sanga holds your
             space, takes payment, and sends your ticket, all in chat.</p>
@@ -264,7 +264,7 @@ export function WhatsAppView({ incoming, onTicket }: {
   );
 }
 
-/* Company: four arms, today, ledger, Greenora cards. */
+/* Company: four arms, today, ledger, AKS cards. */
 const ARMS: [string, string][] = [
   ["Bank", "Accounts and virtual cards behind every payment"],
   ["Checkout", "SNG- invoices, card or transfer, refunds, webhooks"],
@@ -294,7 +294,7 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
     <div ref={rootRef}>
       <div className="page-head">
         <div className="page-head-in">
-          <p className="eyebrow on-deep">(company)</p>
+          <p className="eyebrow">(company)</p>
           <h2>One company, four arms</h2>
           <p className="sub">Bank, checkout, transport and WhatsApp,
             running on one ledger.</p>

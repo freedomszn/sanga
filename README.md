@@ -10,12 +10,12 @@ rule. The ₦50 Sanga fee is always shown separate from the fare.
 Live: https://sangabus.pages.dev (Cloudflare Pages, auto-deploys
 on push to main).
 
-Design: Greenora system tailored to a bus terminal booking
-product (Freedom, 1 Jan 2027). Deep green #0F2A1F panels and
-footer, white/#F5F5F5 bands, grey cards, parenthesised lowercase
-eyebrows, pill buttons and chips, radii 12/16-20/24, flat, Inter.
-The bright green is tuned to #34C86B; Greenora's raw neon #41F241
-was rejected as non-complementing.
+Design: Akwa Ibom State colours, constrained (Freedom, 1 Jan 2027).
+Warm white #FDFBF7 carries the app, deep green #0E3B26 gives
+structure and trust, refined transport orange #C94A12 is the single
+accent for action, selection and urgency. Roughly 60-30-10, warm
+neutrals, parenthesised lowercase eyebrows, pill buttons and chips,
+radii 12/20/24, Inter. Colour lives in src/styles/tokens.css.
 
 ## Stack
 

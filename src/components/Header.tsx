@@ -16,7 +16,7 @@ interface Props {
   onNavigate: (v: View) => void;
 }
 
-/** Floating deep-green header card; menu expands inside it on mobile. */
+/** White header card; menu expands inside it on mobile. */
 export function Header({ view, menuNext, onNavigate }: Props) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
@@ -41,7 +41,8 @@ export function Header({ view, menuNext, onNavigate }: Props) {
           </nav>
           <button id="menuBtn" aria-label="Menu" aria-expanded={open}
             onClick={() => setOpen(!open)}>
-            {open ? "Close" : "Menu"}
+            <span className={open ? "burger open" : "burger"}
+              aria-hidden="true"><i /><i /><i /></span>
           </button>
         </div>
         <AnimatePresence initial={false}>
