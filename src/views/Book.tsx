@@ -1,213 +1,229 @@
-import { useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { FEE, ROUTES, spaces, type Departure, type Ticket } from "../data/routes";
-import { makeRef, naira } from "../lib/format";
-import { DepartureRow } from "../components/DepartureRow";
-import { TicketStub } from "../components/TicketStub";
-import { Arrow } from "../components/Arrow";
+import { useState } from "react";
+import { TicketCard } from "../components/TicketCard";
+import { FEE, ORIGIN, ROUTES, routeById } from "../data/routes";
+import { naira, prettyDate } from "../lib/format";
+import type { Go } from "../lib/nav";
+import { createBooking, todayISO } from "../services/booking";
+import type { Booking } from "../types/booking";
 
-interface Props {
-  routeIdx: number;
-  day: number;
-  ticket: Ticket | null;
-  onRoute: (i: number) => void;
-  onDay: (d: number) => void;
-  onTicket: (t: Ticket) => void;
-  onWhatsAppBook: (msg: string) => void;
-}
+export function Book({ routeId, go }: { routeId?: string; go: Go }) {
+  const [step, setStep] = useState(1);
+  const [destId, setDestId] = useState(routeId ?? "");
+  const [date, setDate] = useState(todayISO());
+  const [passengers, setPassengers] = useState(1);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [error, setError] = useState("");
+  const [booking, setBooking] = useState<Booking | null>(null);
+  const route = routeById(destId);
+  const total = route ? route.fare * passengers + FEE : 0;
 
-const DAYS = ["Today", "Tomorrow", "In 2 days", "In 3 days",
-  "In 4 days", "In 5 days", "In 6 days"];
+  function next() {
+    setError("");
+    if (step === 1) {
+      if (!route) return setError("Choose your destination.");
+      if (!date) return setError("Choose a travel date.");
+      if (date < todayISO()) return setError("That date has passed. Pick a day ahead.");
+    }
+    if (step === 2) {
+      if (name.trim().length < 2) return setError("Enter the passenger's full name.");
+      if (phone.replace(/\D/g, "").length < 10)
+        return setError("Enter a valid phone number.");
+    }
+    setStep(step + 1);
+  }
 
-export function Book(p: Props) {
-  const [openIdx, setOpenIdx] = useState<number | null>(null);
-  const [seats, setSeats] = useState(1);
-  const [soldExtra, setSoldExtra] = useState<Record<string, number>>({});
-  const stubRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const route = ROUTES[p.routeIdx];
-
-  const departures: (Departure & { gone: boolean })[] = useMemo(() => {
-    const now = new Date();
-    return route.times.map((time, i) => {
-      const [h, m] = time.split(":").map(Number);
-      const when = new Date(now.getFullYear(), now.getMonth(),
-        now.getDate() + p.day, h, m);
-      return {
-        time,
-        gone: when <= now,
-        left: Math.max(0, spaces(p.routeIdx, p.day, i) -
-          (soldExtra[`${p.routeIdx}-${p.day}-${i}`] ?? 0)),
-      };
-    });
-  }, [route, p.routeIdx, p.day, soldExtra]);
-
-  const dateLabel = new Date(Date.now() + p.day * 864e5).toLocaleDateString(
-    "en-NG", { weekday: "long", day: "numeric", month: "long" });
-
-  const scrollTo = (id: string) =>
-    document.getElementById(id)
-      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-
-  const pick = (i: number) => {
-    p.onRoute(i);
-    setOpenIdx(null);
-    scrollTo("departures");
-  };
-
-  const pay = (i: number, method: "card" | "transfer",
-    name: string, phone: string) => {
-    const d = departures[i];
-    p.onTicket({
-      dest: route.dest, time: d.time, fare: route.fare * seats,
-      total: route.fare * seats + FEE,
-      name: name.trim(), phone: phone.trim(),
-      bookingRef: makeRef("SNG-"), ticketRef: makeRef("TKT-"), method,
-    });
-    setSoldExtra((s) => ({
-      ...s, [`${p.routeIdx}-${p.day}-${i}`]:
-        (s[`${p.routeIdx}-${p.day}-${i}`] ?? 0) + seats,
-    }));
-    setOpenIdx(null);
-    setTimeout(() => stubRef.current
-      ?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
-  };
-
-  const rise = (delay: number) => ({
-    initial: { opacity: 0, y: reduce ? 0 : 28 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: reduce ? 0 : 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
-  });
+  function confirm() {
+    if (!route) return;
+    setBooking(
+      createBooking({
+        routeId: route.id,
+        origin: ORIGIN,
+        destination: route.destination,
+        date,
+        passengers,
+        passengerName: name.trim(),
+        phone: phone.trim(),
+        fare: route.fare,
+        fee: FEE,
+        total,
+      }),
+    );
+    setStep(4);
+  }
 
   return (
-    <div>
-      <div className="wrap hero">
-        <div className="hero-panel">
-          <motion.p className="eyebrow" {...rise(0)}>(ibom city bus)</motion.p>
-          <motion.h1 {...rise(0.08)}>
-            Book your bus ticket, <span className="accent">skip the queue.</span>
-          </motion.h1>
-          <motion.p className="sub" {...rise(0.16)}>
-            Choose where you are going, pick a time, pay.
-            Your ticket is on your phone.
-          </motion.p>
-          <motion.form className="search" {...rise(0.24)}
-            onSubmit={(e) => { e.preventDefault(); scrollTo("departures"); }}>
-            <div className="field">
-              <label>From</label>
-              <div className="fixed">Uyo Main Terminal</div>
-            </div>
-            <div className="field">
-              <label htmlFor="to">To</label>
-              <select id="to" value={p.routeIdx}
-                onChange={(e) => { p.onRoute(Number(e.target.value)); setOpenIdx(null); }}>
-                {ROUTES.map((r, i) => (
-                  <option key={r.code} value={i}>{r.dest}</option>
+    <main className="wrap page narrow">
+      <p className="eyebrow">Book a journey</p>
+      <h1 className="page-title">Book a trip</h1>
+      <p className="proto-banner">
+        Prototype booking. This does not reserve a seat or take payment yet —
+        it shows how booking will work.
+      </p>
+      <ol className="book-steps" aria-label="Booking steps">
+        {["Journey", "Passenger", "Review", "Done"].map((label, i) => (
+          <li key={label} className={step === i + 1 ? "on" : step > i + 1 ? "done" : ""}>
+            {label}
+          </li>
+        ))}
+      </ol>
+
+      {step === 1 && (
+        <section className="card form-card">
+          <label className="field">
+            <span>From</span>
+            <input value={ORIGIN} readOnly />
+          </label>
+          <label className="field">
+            <span>To</span>
+            <select value={destId} onChange={(e) => setDestId(e.target.value)}>
+              <option value="">Where are you going?</option>
+              {ROUTES.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.destination} — {naira(r.fare)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="form-row">
+            <label className="field">
+              <span>Date</span>
+              <input
+                type="date"
+                value={date}
+                min={todayISO()}
+                onChange={(e) => setDate(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              <span>Passengers</span>
+              <select
+                value={passengers}
+                onChange={(e) => setPassengers(Number(e.target.value))}
+              >
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
                 ))}
               </select>
-            </div>
-            <div className="field">
-              <label htmlFor="day">Day</label>
-              <select id="day" value={p.day}
-                onChange={(e) => { p.onDay(Number(e.target.value)); setOpenIdx(null); }}>
-                {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="spaces">Spaces</label>
-              <select id="spaces" value={seats}
-                onChange={(e) => setSeats(Number(e.target.value))}>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <option key={n} value={n}>{n}</option>
-                ))}
-              </select>
-            </div>
-            <button className="cta" type="submit">
-              Search buses
-              <span className="disc"><Arrow /></span>
+            </label>
+          </div>
+          {route && <FareSplit fare={route.fare} passengers={passengers} total={total} />}
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="btn btn-red" onClick={next}>
+            Continue
+          </button>
+        </section>
+      )}
+
+      {step === 2 && (
+        <section className="card form-card">
+          <label className="field">
+            <span>Passenger name</span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Full name"
+              autoComplete="name"
+            />
+          </label>
+          <label className="field">
+            <span>Phone number</span>
+            <input
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="0803 000 0000"
+              inputMode="tel"
+              autoComplete="tel"
+            />
+          </label>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <div className="row-actions">
+            <button className="btn btn-ghost" onClick={() => setStep(1)}>
+              Back
             </button>
-          </motion.form>
-        </div>
+            <button className="btn btn-red" onClick={next}>
+              Review booking
+            </button>
+          </div>
+        </section>
+      )}
+
+      {step === 3 && route && (
+        <section className="card form-card">
+          <h2>Review your journey</h2>
+          <dl className="review-list">
+            <div><dt>Journey</dt><dd>{ORIGIN} to {route.destination}</dd></div>
+            <div><dt>Date</dt><dd>{prettyDate(date)}</dd></div>
+            <div><dt>Passengers</dt><dd>{passengers}</dd></div>
+            <div><dt>Name</dt><dd>{name}</dd></div>
+            <div><dt>Phone</dt><dd>{phone}</dd></div>
+          </dl>
+          <FareSplit fare={route.fare} passengers={passengers} total={total} />
+          <p className="muted">
+            Confirming creates a prototype record on this device only. No seat
+            is reserved and no payment is taken.
+          </p>
+          <div className="row-actions">
+            <button className="btn btn-ghost" onClick={() => setStep(2)}>
+              Back
+            </button>
+            <button className="btn btn-red" onClick={confirm}>
+              Create prototype booking
+            </button>
+          </div>
+        </section>
+      )}
+
+      {step === 4 && booking && (
+        <section>
+          <h2>Prototype booking created</h2>
+          <p className="muted big">
+            Reference {booking.reference}. This is not a confirmed ticket —
+            when real booking opens, confirmation will come from Sanga's
+            system, not this page.
+          </p>
+          <TicketCard booking={booking} />
+          <div className="row-actions">
+            <button className="btn btn-green" onClick={() => go({ name: "tickets" })}>
+              My tickets
+            </button>
+            <button className="btn btn-ghost" onClick={() => go({ name: "routes" })}>
+              Explore routes
+            </button>
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}
+
+function FareSplit({
+  fare,
+  passengers,
+  total,
+}: {
+  fare: number;
+  passengers: number;
+  total: number;
+}) {
+  return (
+    <dl className="fare-split">
+      <div>
+        <dt>
+          Fare {naira(fare)} × {passengers}
+        </dt>
+        <dd>{naira(fare * passengers)}</dd>
       </div>
-
-      <section id="departures">
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">(departures)</p>
-            <h2>Uyo to {route.short}</h2>
-            <p className="sub num">{dateLabel}</p>
-          </div>
-          <div className="dep-list">
-            {departures.map((d, i) => (
-              <DepartureRow key={d.time} index={i} route={route}
-                departure={d} gone={d.gone} seats={seats}
-                open={openIdx === i}
-                onToggle={() => setOpenIdx(openIdx === i ? null : i)}
-                onPay={(m, n, ph) => pay(i, m, n, ph)}
-                onWhatsApp={() =>
-                  p.onWhatsAppBook(`I want to go to ${route.dest} at ${d.time}`)} />
-            ))}
-          </div>
-          {!departures.some((d) => !d.gone && d.left >= seats) && (
-            <p className="note">No space left this day. Try another day above.</p>
-          )}
-          <div ref={stubRef}>
-            {p.ticket && <TicketStub ticket={p.ticket} />}
-          </div>
-        </div>
-      </section>
-
-      <section className="band">
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">(routes)</p>
-            <h2>Where are you going?</h2>
-          </div>
-          <div className="route-grid">
-            {ROUTES.map((r, i) => (
-              <button key={r.code} className="route-card" onClick={() => pick(i)}>
-                <span className="dest">{r.dest}</span>
-                <span className="meta num">
-                  {r.times.length} buses a day · first {r.times[0]}
-                </span>
-                <span className="row">
-                  <span className="price num">{naira(r.fare + FEE)}</span>
-                  <span className="go"><Arrow /></span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <p className="eyebrow">(how it works)</p>
-            <h2>Three steps. That is all.</h2>
-          </div>
-          <div className="steps">
-            <div className="step">
-              <div className="n num">1</div>
-              <h3>Pick a time</h3>
-              <p>Choose your destination and the bus you want.
-                Your space is held for 10 minutes.</p>
-            </div>
-            <div className="step">
-              <div className="n num">2</div>
-              <h3>Pay</h3>
-              <p>Card or transfer. Fare plus a flat {naira(FEE)} fee,
-                shown before you pay.</p>
-            </div>
-            <div className="step">
-              <div className="n num">3</div>
-              <h3>Show your ticket</h3>
-              <p>Your QR ticket is on your phone.
-                Show it when you board.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+      <div>
+        <dt>Sanga fee</dt>
+        <dd>{naira(FEE)}</dd>
+      </div>
+      <div className="fare-total">
+        <dt>Total</dt>
+        <dd>{naira(total)}</dd>
+      </div>
+    </dl>
   );
 }

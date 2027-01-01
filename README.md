@@ -1,10 +1,16 @@
 # Sanga
 
-Ibom City Bus tickets by web and WhatsApp. Search departures from
-Uyo Main Terminal, hold your space for 10 minutes, pay, show your
-QR ticket at boarding. Only the money is test for now, and the
-payment step says so. A ticket is space on the bus, never a
-promised seat. The ₦50 Sanga fee is always shown separate.
+Bus journeys around Akwa Ibom. Understand the network first, then
+book: Home, Explore routes (28 destinations), Book a journey,
+My tickets, Travel information. Route/fare data is centralised in
+`src/data/routes.ts` (reference fares, verify before travel).
+
+Booking is an honest front-end prototype (Phase 1 + 2 of Freedom's
+1 Jan 2027 brief): no simulated availability, no hold timers, no
+payment claims. Prototype records live in the browser, are labelled
+"not a confirmed ticket", and carry a real scannable QR encoding
+the prototype reference. Backend, payments and genuine ticket
+verification are Phase 3. The ₦50 Sanga fee is shown separate.
 
 Live: https://sangabus.pages.dev (Cloudflare Pages, auto-deploys
 on push to main).
