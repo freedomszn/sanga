@@ -1,15 +1,13 @@
 import { DestinationCard } from "../components/Cards";
 import { JourneySearch } from "../components/JourneySearch";
-import { NetworkDiagram } from "../components/NetworkDiagram";
 import { TerminalInformation } from "../components/TerminalInformation";
 import { POPULAR_IDS, ROUTES } from "../data/routes";
 import type { Go } from "../lib/nav";
 
 const STEPS = [
-  ["Find your destination", "Browse the routes or search for where you are going."],
+  ["Find your destination", "Search or browse the routes to see where the bus goes."],
   ["Check the fare", "See the reference fare and what to know before you travel."],
-  ["Make your booking", "Book where booking is available, in a few taps."],
-  ["Travel", "Follow the instructions for your journey and board at the terminal."],
+  ["Book and travel", "Make your booking, then board at Uyo Main Terminal."],
 ];
 
 export function Home({ go }: { go: Go }) {
@@ -18,55 +16,38 @@ export function Home({ go }: { go: Go }) {
     <main>
       <section className="hero wrap">
         <div className="hero-panel">
-          <p className="eyebrow">Your journey around Akwa Ibom</p>
+          <p className="eyebrow">(your journey around Akwa Ibom)</p>
           <h1>Getting there should be the easy part.</h1>
           <p className="hero-sub">
             Find your destination, check your fare and plan your next journey
             with Sanga.
           </p>
-          <div className="row-actions">
-            <a className="btn btn-red" href="#journey-search">
-              Find a journey
-            </a>
-            <button className="btn btn-ghost-light" onClick={() => go({ name: "routes" })}>
-              Explore destinations
-            </button>
+          <div id="journey-search" className="hero-search">
+            <JourneySearch go={go} />
           </div>
-        </div>
-        <div id="journey-search" className="hero-search">
-          <JourneySearch go={go} />
         </div>
       </section>
 
       <section className="wrap section">
         <div className="section-head">
-          <h2>Popular destinations</h2>
+          <div>
+            <p className="eyebrow">(popular destinations)</p>
+            <h2>Where are you going?</h2>
+          </div>
           <button className="text-link" onClick={() => go({ name: "routes" })}>
             All {ROUTES.length} destinations
           </button>
         </div>
         <div className="dest-grid">
-          {popular.map((r, i) => (
-            <DestinationCard key={r.id} route={r} go={go} featured={i === 0} />
+          {popular.map((r) => (
+            <DestinationCard key={r.id} route={r} go={go} />
           ))}
         </div>
       </section>
 
-      <section className="wrap section two-col">
-        <div>
-          <p className="eyebrow">The network</p>
-          <h2>One terminal, the whole state.</h2>
-          <p className="muted big">
-            Sanga routes run from Uyo Main Terminal to towns and campuses
-            across Akwa Ibom. Understand the network first, then book when you
-            are ready.
-          </p>
-        </div>
-        <NetworkDiagram go={go} />
-      </section>
-
       <section className="wrap section">
-        <h2>How travelling works</h2>
+        <p className="eyebrow">(how travelling works)</p>
+        <h2>Three steps, no queue.</h2>
         <ol className="steps">
           {STEPS.map(([title, body], i) => (
             <li key={title}>
@@ -79,6 +60,12 @@ export function Home({ go }: { go: Go }) {
       </section>
 
       <section className="wrap section">
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">(the terminal)</p>
+            <h2>Where you board.</h2>
+          </div>
+        </div>
         <TerminalInformation go={go} />
         <div className="info-strip">
           <div>

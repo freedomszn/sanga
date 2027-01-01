@@ -27,7 +27,7 @@ export function Routes({ go }: { go: Go }) {
 
   return (
     <main className="wrap page">
-      <p className="eyebrow">Explore routes</p>
+      <p className="eyebrow">(explore routes)</p>
       <h1 className="page-title">Where are you going?</h1>
       <p className="muted big">
         {ROUTES.length} destinations from {ORIGIN}. Fares are reference fares —

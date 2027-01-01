@@ -54,7 +54,7 @@ export function Book({ routeId, go }: { routeId?: string; go: Go }) {
 
   return (
     <main className="wrap page narrow">
-      <p className="eyebrow">Book a journey</p>
+      <p className="eyebrow">(book a journey)</p>
       <h1 className="page-title">Book a trip</h1>
       <p className="proto-banner">
         Prototype booking. This does not reserve a seat or take payment yet —

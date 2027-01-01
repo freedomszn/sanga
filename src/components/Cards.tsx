@@ -3,17 +3,9 @@ import { naira } from "../lib/format";
 import type { Go } from "../lib/nav";
 import type { Route } from "../types/route";
 
-export function DestinationCard({
-  route,
-  go,
-  featured = false,
-}: {
-  route: Route;
-  go: Go;
-  featured?: boolean;
-}) {
+export function DestinationCard({ route, go }: { route: Route; go: Go }) {
   return (
-    <article className={featured ? "dest-card featured" : "dest-card"}>
+    <article className="dest-card">
       <div>
         <p className="dest-from">From {ORIGIN}</p>
         <h3>{route.destination}</h3>

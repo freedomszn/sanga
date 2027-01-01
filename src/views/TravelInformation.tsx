@@ -33,7 +33,7 @@ const FAQ: [string, string][] = [
 export function TravelInformation({ go }: { go: Go }) {
   return (
     <main className="wrap page narrow">
-      <p className="eyebrow">Travel information</p>
+      <p className="eyebrow">(travel information)</p>
       <h1 className="page-title">Before you travel</h1>
       <TerminalInformation go={go} />
       <section className="section">

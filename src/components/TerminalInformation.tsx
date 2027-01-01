@@ -5,7 +5,7 @@ export function TerminalInformation({ go }: { go: Go }) {
   return (
     <section className="terminal card">
       <div>
-        <p className="eyebrow">Where you board</p>
+        <p className="eyebrow">(uyo main terminal)</p>
         <h2>{TERMINAL.name}</h2>
         <p className="terminal-address">{TERMINAL.address}</p>
         <p className="muted">

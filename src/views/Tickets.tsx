@@ -17,7 +17,7 @@ export function Tickets({ go }: { go: Go }) {
 
   return (
     <main className="wrap page narrow">
-      <p className="eyebrow">My tickets</p>
+      <p className="eyebrow">(my tickets)</p>
       <h1 className="page-title">Your bookings</h1>
       <p className="muted big">
         Prototype bookings saved on this device. They are not confirmed
