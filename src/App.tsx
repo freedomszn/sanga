@@ -1,61 +1,52 @@
-import { useState } from "react";
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
-import type { Ticket, View } from "./data/routes";
-import { Header, Footer } from "./components/Header";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { Footer } from "./components/Footer";
+import { Header } from "./components/Header";
+import { hashToPage, pageToHash, type Page } from "./lib/nav";
 import { Book } from "./views/Book";
-import { CompanyView, TicketView, WhatsAppView } from "./views/Other";
+import { Home } from "./views/Home";
+import { RouteDetails } from "./views/RouteDetails";
+import { Routes } from "./views/Routes";
+import { Tickets } from "./views/Tickets";
+import { TravelInformation } from "./views/TravelInformation";
 
 export default function App() {
-  const [view, setView] = useState<View>("book");
-  const [routeIdx, setRouteIdx] = useState(0);
-  const [day, setDay] = useState(0);
-  const [ticket, setTicket] = useState<Ticket | null>(() => {
-    try {
-      const raw = localStorage.getItem("sanga-ticket");
-      return raw ? (JSON.parse(raw) as Ticket) : null;
-    } catch { return null; }
-  });
-  const saveTicket = (t: Ticket) => {
-    setTicket(t);
-    try { localStorage.setItem("sanga-ticket", JSON.stringify(t)); }
-    catch { /* ticket lives in session */ }
-  };
-  const [waIncoming, setWaIncoming] = useState<string | null>(null);
-  const reduce = useReducedMotion();
+  const [page, setPage] = useState<Page>(() => hashToPage(location.hash));
 
-  const navigate = (v: View) => {
-    setView(v);
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-  };
+  useEffect(() => {
+    const onHash = () => setPage(hashToPage(location.hash));
+    addEventListener("hashchange", onHash);
+    return () => removeEventListener("hashchange", onHash);
+  }, []);
 
+  function go(next: Page) {
+    const hash = pageToHash(next);
+    if (location.hash === hash) setPage(next);
+    else location.hash = hash;
+    window.scrollTo({ top: 0 });
+  }
+
+  const key = pageToHash(page);
   return (
     <MotionConfig reducedMotion="user">
-      <Header view={view} onNavigate={navigate} />
-      <main>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={view}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 0.3 }}>
-            {view === "book" && (
-              <Book routeIdx={routeIdx} day={day} ticket={ticket}
-                onRoute={setRouteIdx} onDay={setDay} onTicket={saveTicket}
-                onWhatsAppBook={(msg) => {
-                  setWaIncoming(`${msg} · ${Date.now()}`);
-                  navigate("whatsapp");
-                }} />
-            )}
-            {view === "ticket" && <TicketView ticket={ticket} />}
-            {view === "whatsapp" && (
-              <WhatsAppView onTicket={saveTicket}
-                incoming={waIncoming?.replace(/ · \d+$/, "") ?? null} />
-            )}
-            {view === "company" && <CompanyView ticket={ticket} />}
-          </motion.div>
-        </AnimatePresence>
-      </main>
-      <Footer onNavigate={navigate} />
+      <Header page={page} go={go} />
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={key}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {page.name === "home" && <Home go={go} />}
+          {page.name === "routes" && <Routes go={go} />}
+          {page.name === "route" && <RouteDetails id={page.id} go={go} />}
+          {page.name === "book" && <Book routeId={page.routeId} go={go} />}
+          {page.name === "tickets" && <Tickets go={go} />}
+          {page.name === "info" && <TravelInformation go={go} />}
+        </motion.div>
+      </AnimatePresence>
+      <Footer go={go} />
     </MotionConfig>
   );
 }
