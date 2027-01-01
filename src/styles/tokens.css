@@ -1,0 +1,16 @@
+/*
+  Sanga design tokens — the one place colour lives.
+  Warm ground represents Akwa Ibom (Freedom, 1 Jan 2027).
+  Palette experiment 5 is still unpicked: --accent is the 5B
+  burnt transport orange hypothesis. Swap it here and the whole
+  app follows. Accent appears only where it means something:
+  live countdown, low spaces (<= 5), hold action / pay, hold clock.
+*/
+:root {
+  --paper: #f7f1e3;
+  --ink: #171410;
+  --line: #e0d2b8;
+  --grey: #756a58;
+  --accent: #b84a12; /* 5B hypothesis, unpicked */
+  --link-line: #c9b98f;
+}
