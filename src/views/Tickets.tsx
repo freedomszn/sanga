@@ -57,9 +57,15 @@ export function Tickets({ go }: { go: Go }) {
       </form>
 
       {bookings.length === 0 ? (
-        <div className="empty card">
-          <p>No bookings yet.</p>
-          <button className="btn btn-red" onClick={() => go({ name: "book" })}>
+        <div className="empty card empty-tickets" role="status">
+          <p className="route-strip" aria-hidden="true">
+            <span className="strip-dot" /><span className="strip-line" />
+            <span className="strip-code">[UYO]</span>
+            <span className="strip-line" /><span className="strip-dot end" />
+          </p>
+          <h3>No bookings yet</h3>
+          <p className="muted">When you book a journey, it will appear here with its reference and QR code.</p>
+          <button className="btn btn-green" onClick={() => go({ name: "book" })}>
             Book a trip
           </button>
         </div>

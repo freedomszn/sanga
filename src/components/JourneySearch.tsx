@@ -123,10 +123,24 @@ export function JourneySearch({ go }: { go: Go }) {
           {error}
         </p>
       )}
-      {result?.kind === "none" && (
-        <p className="search-result" role="status">
-          {result.message}
-        </p>
+      {loading && (
+        <div className="search-loading" role="status" aria-live="polite">
+          <p>Checking {origin} to {dest}…</p>
+          <div className="skeleton-row" aria-hidden="true"><span /><span /></div>
+          <div className="skeleton-row short" aria-hidden="true"><span /><span /></div>
+        </div>
+      )}
+      {!loading && result?.kind === "none" && (
+        <div className="search-result search-none" role="status">
+          <div>
+            <p className="sr-title">No direct bus for that journey</p>
+            <p className="sr-sub">{result.message}</p>
+          </div>
+          <button type="button" className="btn btn-ghost btn-sm"
+            onClick={() => go({ name: "routes" })}>
+            Browse all destinations
+          </button>
+        </div>
       )}
       {result?.kind === "route" && (
         <div className="search-result" role="status">
@@ -135,6 +149,11 @@ export function JourneySearch({ go }: { go: Go }) {
               {result.reversed
                 ? `${result.route.destination} to ${ORIGIN}`
                 : `${ORIGIN} to ${result.route.destination}`}
+            </p>
+            <p className="route-strip" aria-hidden="true">
+              <span className="strip-dot" /><span className="strip-line" />
+              <span className="strip-code">[{result.route.code}]</span>
+              <span className="strip-line" /><span className="strip-dot end" />
             </p>
             <p className="sr-sub">
               {prettyDate(date)} · {passengers}{" "}

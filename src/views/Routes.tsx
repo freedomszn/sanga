@@ -63,10 +63,14 @@ export function Routes({ go }: { go: Go }) {
           <RouteRow key={r.id} route={r} go={go} />
         ))}
         {results.length === 0 && (
-          <p className="empty card">
-            No destination matches “{query}”. Check the spelling, or browse the
-            full list.
-          </p>
+          <div className="empty card" role="status">
+            <h3>No destination matches “{query}”</h3>
+            <p className="muted">Check the spelling, or clear the search to see all {ROUTES.length} destinations from {ORIGIN}.</p>
+            <button className="btn btn-green btn-sm"
+              onClick={() => { setQuery(""); setBand(0); }}>
+              Show all destinations
+            </button>
+          </div>
         )}
       </div>
     </main>

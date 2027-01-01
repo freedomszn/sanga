@@ -179,7 +179,7 @@ export function Book({ routeId, go }: { routeId?: string; go: Go }) {
               Back
             </button>
             <button className="btn btn-green" onClick={confirm}>
-              Create prototype booking
+              Create prototype booking · {naira(total)}
             </button>
           </div>
         </section>

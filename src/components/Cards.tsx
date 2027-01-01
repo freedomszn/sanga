@@ -7,7 +7,7 @@ export function DestinationCard({ route, go }: { route: Route; go: Go }) {
   return (
     <button className="dest-card" onClick={() => go({ name: "route", id: route.id })}
       aria-label={`Route to ${route.destination}, reference fare ${naira(route.fare)}`}>
-      <span className="dest-from">From {ORIGIN}</span>
+      <span className="dest-from">[{route.code}] · From {ORIGIN}</span>
       <h3>{route.destination}</h3>
       {route.description && <span className="dest-desc">{route.description}</span>}
       <span className="dest-foot">
@@ -24,7 +24,7 @@ export function RouteRow({ route, go }: { route: Route; go: Go }) {
       aria-label={`Route ${route.code} to ${route.destination}, reference fare ${naira(route.fare)}`}>
       <span className="route-main">
         <h3>{route.destination}</h3>
-        <p>Route {route.code} · {route.lga} LGA · boards at {route.terminal}</p>
+        <p>[{route.code}] · {route.lga} LGA · boards at {route.terminal}</p>
       </span>
       <span className="route-fare">{naira(route.fare)}<span>reference fare</span></span>
       <span className="route-arrow" aria-hidden="true">→</span>

@@ -153,3 +153,47 @@ fine pointers, no magnetic/spotlight/tilt/marquee.
 Labels always visible; tap targets >=48px; no invented live data; one primary
 action per screen; red means urgency/error/stamp only; tabular numerals for
 fares/times/codes; states (empty/loading/error/success) designed, not added.
+
+## Round 2 — Pinterest, Mobbin, Awwwards, Godly, Behance, Dribbble (1 Jan 2027)
+
+Honest access limits: Pinterest returned pin/idea titles and descriptions
+only, no inspectable screens. Mobbin public pages returned flow names, tags
+and readable glossary pages; screenshots were not visually inspected.
+Behance/Dribbble returned project copy and shot titles only (screens are
+images). No pins, screens, dimensions or specs are invented below.
+
+- [Mobbin booking flows](https://mobbin.com/explore/mobile/flows/booking-reserving),
+  [checkout screens](https://mobbin.com/explore/mobile/screens/checkout):
+  named sequence, visible progress, total incl. fee in the sticky action.
+  Applied: confirm button now carries the total.
+- [Mobbin tab bar](https://mobbin.com/glossary/tab-bar): max five, labelled,
+  never icon-only. Kept: five labelled bottom tabs, larger labels.
+- [Mobbin empty state](https://mobbin.com/glossary/empty-state) and
+  [skeleton](https://mobbin.com/glossary/skeleton): context + guidance + one
+  action; skeletons mimic final layout, never flash for instant loads.
+  Applied: designed no-bookings / no-match / no-direct-bus states with one
+  next action; search loading keeps the query in words with paper-tone
+  skeleton rows.
+- [Pinterest bus app ideas](https://www.pinterest.com/ideas/bus-app/916440552002/):
+  mood index only, not evidence; no marketplace/tracking language imported.
+- [White Desert, Awwwards SOTD analysis](https://www.creerjournal.com/stories/white-desert-antarctica-in-two-colours):
+  two-colour discipline, bracketed place codes. Applied: [code] field-note
+  on cards, directory rows and the route strip.
+- [Citymapper analysis](https://designbycurio.com/learn/citymapper-2011):
+  chained route strip, one green, colour for identity only. Applied:
+  origin—line—[code]—line—destination strip in search result and empty
+  tickets; red stays status-only.
+- [Travelshift](https://www.awwwards.com/sites/travelshift),
+  [Niarra](https://www.awwwards.com/sites/niarra-travel),
+  [Land-book travel](https://land-book.com/?industry=travel),
+  [Godly/Recent note](https://uidiscovery.com/alternatives/godly):
+  restraint and motion references only; horizontal nav, hover-mask and
+  gallery identity rejected for urgent repeat booking.
+- [KSRTC redesign](https://www.behance.net/gallery/254379249/KSRTC-Bus-Booking-App-UIUX-Redesign),
+  [Rail Sheba](https://www.behance.net/gallery/259657001/Rail-Sheba-Train-Ticket-App-UIUX-Case-Study),
+  [NJ Transit](https://www.behance.net/gallery/162843469/App-redesign-(NJ-Transit)):
+  one decision per screen, designed failure path, labelled nav cap,
+  summary before commitment. Already the Sanga flow; failure/empty paths
+  now designed to match.
+- [Dribbble buses tag](https://dribbble.com/tags/buses): browsing list only;
+  popularity is not usability evidence.
