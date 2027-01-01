@@ -1,15 +1,5 @@
 export const naira = (n: number): string => "₦" + n.toLocaleString("en-NG");
 
-export function prettyDate(iso: string): string {
-  const d = new Date(iso + "T00:00:00");
-  return d.toLocaleDateString("en-NG", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 /** Plain counter: 01, 02, 03. No brackets, no serif. */
 export const idx = (i: number): string => String(i + 1).padStart(2, "0");
 
