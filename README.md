@@ -12,8 +12,9 @@ on push to main).
 ## Design
 
 Governing reference: Greenora (https://greenora.framer.website/),
-studied from its live CSS on 1 Jan 2027, in Akwa Ibom State
-colours (white / orange / green, minimal and complementary).
+studied from its live CSS on 1 Jan 2027. Layout and type only;
+colour is the "Harbour" palette below (AKS white/orange/green
+dropped 1 Jan 2027 — Freedom found it conflicting).
 
 Greenora system, as measured: Geist 500 almost everywhere
 (400/600 rare); headlines 58/46/36px at -.038em/104%; section
@@ -23,11 +24,26 @@ small text 13-15px; ink #050505; grey bands #f5f5f5; deep green
 parenthesised lowercase eyebrows; sections padded 100px, gaps
 40/60/100, container 1200px; grey/white cards, generous radii.
 
-Sanga keeps that system and swaps neon for constrained transport
-orange #c94a12. White ground, deep green hero/footer/ticket,
-orange only on actions and urgency. One font: Geist. Minimal
-content: search, departures, routes, three steps. Nothing else
-competes with booking.
+Sanga keeps that system; colour researched 1 Jan 2027 from
+travel/booking palette sources: media.io travel palettes
+("passport teal", "island ferry" — deep teal/navy + cream + sand
+accent, https://www.media.io/color-palette/travel-color-palette.html),
+Framer's elegant palettes (cool blues, earth tones,
+https://www.framer.com/blog/10-elegant-color-palettes-for-websites/),
+and UI palette collections pairing deep navy/teal with sand and a
+warm accent (https://dev-guide-speedy.web.app/palettes).
+
+Chosen palette, "Harbour": white ground #ffffff, sand band
+#f4f1ea, ink #12212b, body #4b5560, line #e3ded2; primary deep
+petrol #0e3446 (hero, footer, ticket, nav) with soft #e4edf0;
+one accent, warm amber #e8a317 (actions and urgency only, ink
+text on it), soft #fbf0d9, accent-ink #8a5a00 for small text,
+accent-on-dark #f2b84b; error #b42318. Blue/amber are
+complementary transport-signage hues — calm and trusted, nothing
+floods, no neon. WCAG contrast: ink/white 16.4, body/white 7.6,
+white/primary 13.1, ink/accent 7.6, accent-ink/accent-soft 5.2.
+One font: Geist. Minimal content: search, departures, routes,
+three steps. Nothing else competes with booking.
 
 Libraries (React Bits, Magic UI, Aceternity, Cult UI, Motion
 Primitives, motion.dev) are design inspiration sources;

@@ -1,32 +1,40 @@
 /*
-  Sanga tokens — Greenora system, AKS colours.
-  Studied 1 Jan 2027 from greenora.framer.website live CSS:
+  Sanga tokens — Greenora layout system, "Harbour" palette.
+  Layout/type studied 1 Jan 2027 from greenora.framer.website:
   Geist 500 almost everywhere; headlines 58/46/36px, -.038em, 104%;
   section titles 44/36/28px, -.03em; body 15-17px, -.01em, 150%;
-  small 13-15px; ink #050505; bands #f5f5f5; deep green #0f2a1f;
-  neon #41f241 CTA pill with white arrow disc; sections padded
-  100px 40px, gaps 40/60/100, container 1200px; parenthesised
-  lowercase eyebrows; grey cards, generous radii.
-  Sanga keeps that system. Neon becomes constrained AKS orange;
-  ground white, panels deep green. White / orange / green only.
+  sections padded 100px, container 1200px, parenthesised lowercase
+  eyebrows, generous radii, pill CTA with arrow disc.
+
+  Colour (AKS white/orange/green dropped 1 Jan 2027, conflicting):
+  researched from travel/booking palette sources (see README) —
+  deep petrol primary + warm amber accent on white and sand neutrals.
+  Blue/amber are complementary transport-signage hues: calm, trusted,
+  one accent for actions and urgency only. Contrast (WCAG): ink on
+  white 16.4, body on white 7.6, white on primary 13.1, ink on
+  accent 7.6, accent-ink on accent-soft 5.2, accent-on-dark on
+  primary 7.3.
 */
 :root {
   --white: #ffffff;
-  --band: #f5f5f5;
-  --ink: #050505;
-  --body: #4a4a4a;
-  --grey: #8a8a8a;
-  --line: #e6e6e6;
-  --green: #0f2a1f;
-  --green-soft: #e8efea;
-  --orange: #c94a12;
-  --orange-hover: #b23f0e;
-  --orange-soft: #fdf0e7;
-  --error: #a83a0d;
+  --band: #f4f1ea;
+  --ink: #12212b;
+  --body: #4b5560;
+  --grey: #66707a;
+  --line: #e3ded2;
+  --primary: #0e3446;
+  --primary-hover: #143d52;
+  --primary-soft: #e4edf0;
+  --accent: #e8a317;
+  --accent-hover: #d18f0b;
+  --accent-soft: #fbf0d9;
+  --accent-ink: #8a5a00;
+  --accent-on-dark: #f2b84b;
+  --error: #b42318;
   --radius: 20px;
   --radius-sm: 14px;
   --pill: 999px;
-  --shadow: 0 1px 2px rgba(5,5,5,.04), 0 16px 40px rgba(5,5,5,.06);
+  --shadow: 0 1px 2px rgba(18,33,43,.04), 0 16px 40px rgba(18,33,43,.07);
   --ease: cubic-bezier(.22,1,.36,1);
   --font: "Geist", system-ui, sans-serif;
 }

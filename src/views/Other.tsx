@@ -73,7 +73,7 @@ export function TicketView({ ticket }: { ticket: Ticket | null }) {
 }
 
 /*
-  WhatsApp booking in the AKS system: chat cards, quick-reply
+  WhatsApp booking in the Harbour palette: chat cards, quick-reply
   pills. Full flow: destination, time, hold, name and phone, pay,
   ticket.
 */
@@ -259,7 +259,7 @@ export function WhatsAppView({ incoming, onTicket }: {
   );
 }
 
-/* Company: four arms, today, ledger, AKS cards. */
+/* Company: four arms, today, ledger cards. */
 const ARMS: [string, string][] = [
   ["Bank", "Accounts and virtual cards behind every payment"],
   ["Checkout", "SNG- invoices, card or transfer, refunds, webhooks"],
