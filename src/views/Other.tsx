@@ -73,7 +73,7 @@ export function TicketView({ ticket }: { ticket: Ticket | null }) {
 }
 
 /*
-  WhatsApp booking in the Harbour palette: chat cards, quick-reply
+  WhatsApp booking in the bus-photo palette: chat cards, quick-reply
   pills. Full flow: destination, time, hold, name and phone, pay,
   ticket.
 */

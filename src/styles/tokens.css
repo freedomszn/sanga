@@ -1,40 +1,52 @@
 /*
-  Sanga tokens — Greenora layout system, "Harbour" palette.
-  Layout/type studied 1 Jan 2027 from greenora.framer.website:
-  Geist 500 almost everywhere; headlines 58/46/36px, -.038em, 104%;
-  section titles 44/36/28px, -.03em; body 15-17px, -.01em, 150%;
-  sections padded 100px, container 1200px, parenthesised lowercase
-  eyebrows, generous radii, pill CTA with arrow disc.
+  Sanga tokens - Greenora layout proportions, Google Sans Flex,
+  bus-photo background with translucent panels (Freedom, 1 Jan 2027).
 
-  Colour (AKS white/orange/green dropped 1 Jan 2027, conflicting):
-  researched from travel/booking palette sources (see README) —
-  deep petrol primary + warm amber accent on white and sand neutrals.
-  Blue/amber are complementary transport-signage hues: calm, trusted,
-  one accent for actions and urgency only. Contrast (WCAG): ink on
-  white 16.4, body on white 7.6, white on primary 13.1, ink on
-  accent 7.6, accent-ink on accent-soft 5.2, accent-on-dark on
-  primary 7.3.
+  Fonts (both, Freedom 1 Jan 2027): Schibsted Grotesk for
+  headlines/display - Interelle's verified font, weight 400
+  dominant, 500 emphasis, tight tracking; Google Sans Flex for
+  body/UI/labels/buttons. Both on Google Fonts (Google Sans Flex
+  since Nov 2025, SIL Open Font License 1.1), loaded from there.
+
+  Background: city bus photo by Markus Winkler on Pexels
+  (https://www.pexels.com/photo/photograph-of-people-in-a-bus-11262246/),
+  Pexels licence, free commercial use. Self-hosted WebP:
+  bus-1600.webp 125 KB desktop, bus-800.webp 42 KB mobile.
+
+  Palette sampled to complement the photo (cream bus, red livery,
+  green trees): warm paper ground, deep green primary, bus red as
+  the single accent for actions and urgency only. Panels are
+  translucent white/paper with backdrop blur so the bus shows
+  through softly; text sits on near-opaque surfaces.
+  Contrast (WCAG): ink/paper 15.0, body/paper 7.7, white/primary
+  8.0, white/accent 6.5, accent-ink/accent-soft 7.6,
+  primary/primary-soft 6.9, grey/white 5.7.
 */
 :root {
   --white: #ffffff;
-  --band: #f4f1ea;
-  --ink: #12212b;
-  --body: #4b5560;
-  --grey: #66707a;
-  --line: #e3ded2;
-  --primary: #0e3446;
-  --primary-hover: #143d52;
-  --primary-soft: #e4edf0;
-  --accent: #e8a317;
-  --accent-hover: #d18f0b;
-  --accent-soft: #fbf0d9;
-  --accent-ink: #8a5a00;
-  --accent-on-dark: #f2b84b;
+  --paper: #fbf8f1;
+  --band: #f3efe4;
+  --ink: #1b2420;
+  --body: #46524b;
+  --grey: #5c6a61;
+  --line: #ddd8c9;
+  --primary: #175c38;
+  --primary-hover: #124a2d;
+  --primary-soft: #e7f0e8;
+  --accent: #b4232a;
+  --accent-hover: #9c1e24;
+  --accent-soft: #fbeae9;
+  --accent-ink: #8f1d22;
+  --accent-on-dark: #ffb3ab;
   --error: #b42318;
+  --glass: rgba(255, 255, 255, .8);
+  --glass-soft: rgba(251, 248, 241, .78);
+  --glass-line: rgba(255, 255, 255, .65);
   --radius: 20px;
   --radius-sm: 14px;
   --pill: 999px;
-  --shadow: 0 1px 2px rgba(18,33,43,.04), 0 16px 40px rgba(18,33,43,.07);
+  --shadow: 0 1px 2px rgba(27,36,32,.05), 0 16px 40px rgba(27,36,32,.09);
   --ease: cubic-bezier(.22,1,.36,1);
-  --font: "Geist", system-ui, sans-serif;
+  --font: "Google Sans Flex", system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk", "Google Sans Flex", sans-serif;
 }

@@ -11,39 +11,39 @@ on push to main).
 
 ## Design
 
-Governing reference: Greenora (https://greenora.framer.website/),
-studied from its live CSS on 1 Jan 2027. Layout and type only;
-colour is the "Harbour" palette below (AKS white/orange/green
-dropped 1 Jan 2027 — Freedom found it conflicting).
+Governing layout reference: Greenora (https://greenora.framer.website/),
+studied from its live CSS on 1 Jan 2027 — proportions, spacing,
+parenthesised lowercase eyebrows, pill CTA with arrow disc.
+Minimal content: search, departures, routes, three steps.
 
-Greenora system, as measured: Geist 500 almost everywhere
-(400/600 rare); headlines 58/46/36px at -.038em/104%; section
-titles 44/36/28px at -.03em/114%; body 15-17px at -.01em/150%;
-small text 13-15px; ink #050505; grey bands #f5f5f5; deep green
-#0f2a1f panels; neon #41f241 pill CTA with a white arrow disc;
-parenthesised lowercase eyebrows; sections padded 100px, gaps
-40/60/100, container 1200px; grey/white cards, generous radii.
+Fonts (Freedom, 1 Jan 2027: "use schibsted and goo" — both):
+Schibsted Grotesk for headlines/display (Interelle's verified
+font: weight 400 dominant, 500 emphasis, tight tracking — it
+carries the editorial voice at large sizes), Google Sans Flex
+for body, UI, labels and buttons (rounder, friendlier at small
+sizes, clearer in forms). Both loaded from Google Fonts;
+Google Sans Flex is there since Nov 2025 under the SIL Open
+Font License 1.1 (https://fonts.google.com/specimen/Google+Sans+Flex,
+https://fonts.google.com/specimen/Schibsted+Grotesk).
 
-Sanga keeps that system; colour researched 1 Jan 2027 from
-travel/booking palette sources: media.io travel palettes
-("passport teal", "island ferry" — deep teal/navy + cream + sand
-accent, https://www.media.io/color-palette/travel-color-palette.html),
-Framer's elegant palettes (cool blues, earth tones,
-https://www.framer.com/blog/10-elegant-color-palettes-for-websites/),
-and UI palette collections pairing deep navy/teal with sand and a
-warm accent (https://dev-guide-speedy.web.app/palettes).
+Background (Freedom, 1 Jan 2027): a lightweight city-bus photo
+with translucent panels over it. Photo by Markus Winkler on
+Pexels (https://www.pexels.com/photo/photograph-of-people-in-a-bus-11262246/),
+Pexels licence, free commercial use, attribution kept here.
+Self-hosted WebP, responsive: `public/bus-1600.webp` 125 KB
+(desktop hero), `public/bus-800.webp` 42 KB (mobile hero, ticket
+stub, faint fixed page backdrop at 8% opacity). Hero headline
+sits on a warm-paper wash over the photo; search and cards are
+translucent white/paper with backdrop blur, so the bus shows
+through softly while text stays on near-opaque surfaces.
 
-Chosen palette, "Harbour": white ground #ffffff, sand band
-#f4f1ea, ink #12212b, body #4b5560, line #e3ded2; primary deep
-petrol #0e3446 (hero, footer, ticket, nav) with soft #e4edf0;
-one accent, warm amber #e8a317 (actions and urgency only, ink
-text on it), soft #fbf0d9, accent-ink #8a5a00 for small text,
-accent-on-dark #f2b84b; error #b42318. Blue/amber are
-complementary transport-signage hues — calm and trusted, nothing
-floods, no neon. WCAG contrast: ink/white 16.4, body/white 7.6,
-white/primary 13.1, ink/accent 7.6, accent-ink/accent-soft 5.2.
-One font: Geist. Minimal content: search, departures, routes,
-three steps. Nothing else competes with booking.
+Colour: sampled to complement the photo (cream bus, red livery,
+green trees) — warm paper #fbf8f1 ground, band #f3efe4, ink
+#1b2420, body #46524b; deep green primary #175c38 (nav, footer,
+ticket); bus red accent #b4232a for actions and urgency only,
+soft #fbeae9, accent-ink #8f1d22. WCAG contrast: ink/paper 15.0,
+body/paper 7.7, white/primary 8.0, white/accent 6.5,
+accent-ink/accent-soft 7.6, primary/primary-soft 6.9.
 
 Libraries (React Bits, Magic UI, Aceternity, Cult UI, Motion
 Primitives, motion.dev) are design inspiration sources;
