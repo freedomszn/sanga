@@ -15,6 +15,7 @@
     "moduleDetection": "force",
     "noEmit": true,
     "strict": true,
+    "paths": { "@/*": ["./src/*"] },
     "jsx": "react-jsx",
 
     /* Linting */

@@ -73,6 +73,9 @@ export function DepartureRow(p: Props) {
           <span className="dep-meta" style={{ display: "block" }}>
             Uyo Main Terminal to {r.dest}
           </span>
+          <span className="cap-bar" aria-hidden="true">
+            <i style={{ width: `${Math.round((d.left / CAPACITY) * 100)}%` }} />
+          </span>
         </span>
         <span className="dep-chips">
           <span className="chip soft">Route {r.code}</span>

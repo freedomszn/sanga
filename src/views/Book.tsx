@@ -10,6 +10,7 @@ import { DepartureRow } from "../components/DepartureRow";
 import { TicketStub } from "../components/TicketStub";
 import { Arrow } from "../components/Arrow";
 import { useRowReveals } from "../hooks/useRowReveals";
+import { Marquee } from "../components/ui/marquee";
 
 interface Props {
   routeIdx: number;
@@ -176,6 +177,17 @@ export function Book(p: Props) {
         onDay={(d) => { p.onDay(d); setOpenIdx(null); }}
         onSeats={setSeats} onSearch={scrollToBoard} />
 
+      <div className="route-strip" aria-label="Routes and fares">
+        <Marquee pauseOnHover repeat={3}>
+          {ROUTES.map((r) => (
+            <span className="strip-item num" key={r.code}>
+              Uyo to {r.short}<b>{naira(r.fare)}</b>
+              <i aria-hidden="true" />
+            </span>
+          ))}
+        </Marquee>
+      </div>
+
       <section>
         <div className="wrap">
           <div className="stats">
@@ -203,7 +215,7 @@ export function Book(p: Props) {
       <section className="band" id="departures">
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">(departures)</p>
+            <p className="eyebrow">Departures</p>
             <h2>Uyo to {route.short}</h2>
             <p className="sub num">
               {dateLabel} · Route {route.code} · {naira(route.fare)} fare
@@ -235,7 +247,7 @@ export function Book(p: Props) {
       <section>
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">(routes)</p>
+            <p className="eyebrow">Routes</p>
             <h2>Where are you going?</h2>
             <p className="sub">Popular routes from Uyo Main Terminal.
               Tap one to see its departures.</p>
@@ -246,22 +258,18 @@ export function Book(p: Props) {
               placeholder="Eket, Oron, Abak…"
               value={filter} onChange={(e) => setFilter(e.target.value)} />
           </div>
-          <div className="route-grid">
+          <div className="route-index">
             {shownRoutes.map(({ r, i }) => (
-              <button key={r.code} className="route-card reveal"
+              <button key={r.code} className="route-row reveal"
                 onClick={() => { p.onRoute(i); setOpenIdx(null); scrollToBoard(); }}>
-                <span>
-                  <span className="chip soft">Route {r.code}</span>
+                <span className="route-idx num">{String(i + 1).padStart(2, "0")}</span>
+                <span className="route-main">
+                  <span className="dest">{r.dest}</span>
+                  <span className="meta num">Route {r.code} · {r.times.length} departures · first {r.times[0]} · last {r.times[r.times.length - 1]}</span>
                 </span>
-                <span className="dest">{r.dest}</span>
-                <span className="meta">
-                  {r.times.length} departures daily · first bus {r.times[0]}
-                </span>
-                <span className="row">
-                  <span className="price num">{naira(r.fare + FEE)}</span>
-                  <span className="hold-pill">Departures
-                    <span className="disc"><Arrow /></span></span>
-                </span>
+                <span className="route-times num" aria-hidden="true">{r.times.join("  ")}</span>
+                <span className="price num">{naira(r.fare + FEE)}</span>
+                <span className="route-arrow"><Arrow /></span>
               </button>
             ))}
           </div>
@@ -275,19 +283,13 @@ export function Book(p: Props) {
       <section className="band">
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">(why sanga)</p>
+            <p className="eyebrow">Why Sanga</p>
             <h2>Booking without the terminal stress</h2>
           </div>
           <div className="why-grid">
-            {WHY.map(([path, title, body]) => (
+            {WHY.map(([, title, body], i) => (
               <div className="why-card reveal" key={title}>
-                <div className="tile">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    aria-hidden="true">
-                    <path d={path} stroke="currentColor" strokeWidth="1.8"
-                      strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
+                <p className="why-idx num">{String(i + 1).padStart(2, "0")}</p>
                 <h3>{title}</h3>
                 <p>{body}</p>
               </div>
@@ -299,7 +301,7 @@ export function Book(p: Props) {
       <section>
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">(questions)</p>
+            <p className="eyebrow">Questions</p>
             <h2>Before you board</h2>
           </div>
           <div className="faq">

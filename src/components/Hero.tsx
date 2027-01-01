@@ -3,6 +3,9 @@ import gsap from "gsap";
 import { FEE, ROUTES, type NextDeparture } from "../data/routes";
 import { naira, pad2 } from "../lib/format";
 import { Arrow } from "./Arrow";
+import SplitFlapText from "./ui/SplitFlapText";
+import Magnet from "./ui/Magnet";
+import { MovingBorder } from "./ui/moving-border";
 
 /** One rolling digit: a column of 0-9 translated to the live value. */
 function Digit({ value }: { value: number }) {
@@ -88,10 +91,9 @@ export function Hero(p: Props) {
       <div className="hero" ref={rootRef}>
         <div className="hero-main">
           <div>
-            <p className="eyebrow rise">(book your ride)</p>
+            <p className="eyebrow rise">Ibom City Bus · Uyo Main Terminal</p>
             <h1 className="rise">
-              Book your bus ride from <span className="hl">Uyo</span>, before
-              the terminal.
+              <span className="h-line">The bus,</span><span className="h-line">without the</span><span className="h-line"><span className="hl">terminal</span>.</span>
             </h1>
             <p className="hero-sub rise">
               Ibom City Bus departures from Uyo Main Terminal. Pick a
@@ -100,8 +102,17 @@ export function Hero(p: Props) {
             </p>
           </div>
           <aside className="next-board rise" aria-label="Next bus">
-            <p className="next-board-label">Next bus</p>
-            <p className="next-board-time num">{next.time}</p>
+            <MovingBorder duration={11000} rx="14" ry="14" />
+            <p className="next-board-label">Next departure</p>
+            <div className="flap-wrap">
+              <SplitFlapText
+                words={[`${next.time} ${next.route.short.toUpperCase()}`,
+                  "BOARDING SOON", `${next.left} SPACES LEFT`]}
+                padTo={14} align="left" cycleDelay={3400}
+                flipDuration={0.09} stagger={0.035} flipsPerChar={4}
+                tileColor="#082a1c" textColor="#fdfbf7" tileRadius={5}
+                gap={4} fontSize="clamp(17px, 2.2vw, 25px)" />
+            </div>
             <p className="next-board-route">
               Uyo Main Terminal to {next.route.dest}
             </p>
@@ -160,10 +171,12 @@ export function Hero(p: Props) {
               ))}
             </select>
           </div>
-          <button className="cta" type="submit">
-            Search buses
-            <span className="disc"><Arrow /></span>
-          </button>
+          <Magnet padding={50} magnetStrength={7} maxOffset={9}>
+            <button className="cta" type="submit">
+              Search buses
+              <span className="disc"><Arrow /></span>
+            </button>
+          </Magnet>
         </form>
       </div>
     </div>

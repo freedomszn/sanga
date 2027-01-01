@@ -7,6 +7,7 @@ import { makeRef, naira } from "../lib/format";
 import { TicketStub } from "../components/TicketStub";
 import { Arrow } from "../components/Arrow";
 import { useRowReveals } from "../hooks/useRowReveals";
+import { ShiftCard } from "../components/ui/shift-card";
 
 /* My ticket: phone + reference, no account. */
 export function TicketView({ ticket }: { ticket: Ticket | null }) {
@@ -35,7 +36,7 @@ export function TicketView({ ticket }: { ticket: Ticket | null }) {
     <>
       <div className="page-head">
         <div className="page-head-in">
-          <p className="eyebrow">(my ticket)</p>
+          <p className="eyebrow">My ticket</p>
           <h2>Find your ticket</h2>
           <p className="sub">Phone number and booking reference.
             No account, no password.</p>
@@ -216,7 +217,7 @@ export function WhatsAppView({ incoming, onTicket }: {
     <>
       <div className="page-head">
         <div className="page-head-in">
-          <p className="eyebrow">(whatsapp booking)</p>
+          <p className="eyebrow">WhatsApp booking</p>
           <h2>Book in plain words</h2>
           <p className="sub">Say where you are going. Sanga holds your
             space, takes payment, and sends your ticket, all in chat.</p>
@@ -294,7 +295,7 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
     <div ref={rootRef}>
       <div className="page-head">
         <div className="page-head-in">
-          <p className="eyebrow">(company)</p>
+          <p className="eyebrow">Company</p>
           <h2>One company, four arms</h2>
           <p className="sub">Bank, checkout, transport and WhatsApp,
             running on one ledger.</p>
@@ -303,12 +304,11 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
       <section>
         <div className="wrap">
           <div className="arm-grid">
-            {ARMS.map(([a, b]) => (
-              <div className="arm-card reveal" key={a}>
-                <span className="chip soft">Sanga {a}</span>
-                <h3 style={{ marginTop: 16 }}>{a}</h3>
-                <p>{b}</p>
-              </div>
+            {ARMS.map(([a, b], i) => (
+              <ShiftCard key={a} className="arm-card"
+                top={<p className="arm-idx num">{String(i + 1).padStart(2, "0")} / 04</p>}
+                middle={<><h3>Sanga {a}</h3><p>{b}</p></>}
+                bottom={<p className="arm-hint">One ledger, every arm.</p>} />
             ))}
           </div>
         </div>
@@ -316,7 +316,7 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
       <section className="band">
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">(today)</p>
+            <p className="eyebrow">Today</p>
             <h2>Today at the terminal</h2>
             <p className="sub num">
               {soldTotal} of {capTotal} spaces sold across five routes.
@@ -344,7 +344,7 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
       <section>
         <div className="wrap">
           <div className="head">
-            <p className="eyebrow">(ledger)</p>
+            <p className="eyebrow">Ledger</p>
             <h2>Fare and fee, split clean</h2>
             <p className="sub">Every booking splits the agency fare
               from the Sanga fee the moment it is paid.</p>

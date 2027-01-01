@@ -44,3 +44,19 @@ Build: `npm run build`, preview the build: `npm run preview`.
 - `src/views/` — Book, My ticket / WhatsApp / Company
 - `src/styles/tokens.css` — design tokens, the one place colour lives
 - `src/index.css` — hand-written CSS, no framework
+
+## Design libraries connected
+
+`components.json` registers shadcn namespaces verified from each
+library's official docs: `@react-bits`
+(https://reactbits.dev/r/{name}.json), `@magicui`
+(https://magicui.design/r/{name}.json), `@aceternity`
+(https://ui.aceternity.com/registry/{name}.json), `@cult-ui`
+(https://www.cult-ui.com/r/{name}.json) and `@motion-primitives`
+(https://motion-primitives.com/c/{name}.json).
+
+Pulled and adapted into `src/components/ui/` (hand-written CSS, AKS
+tokens, no Tailwind): React Bits SplitFlapText + Magnet, Magic UI
+Marquee, Aceternity MovingBorder, Cult UI ShiftCard. Motion
+Primitives' registry blocks automated fetches (403), so no component
+was pulled from it yet; the namespace is registered for the CLI.

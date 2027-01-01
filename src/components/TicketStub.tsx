@@ -48,7 +48,7 @@ export function TicketStub({ ticket }: { ticket: Ticket }) {
       transition={{ staggerChildren: reduce ? 0 : 0.09, delayChildren: 0.05 }}>
       <div>
         <motion.p className="eyebrow on-deep" variants={item} transition={tr}>
-          (your ticket)
+          Your ticket
         </motion.p>
         <motion.div className="route" variants={item} transition={tr}>
           Uyo Main Terminal to {ticket.dest}
