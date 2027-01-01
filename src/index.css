@@ -167,3 +167,68 @@ footer .meta { color: var(--grey); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) {
   .hamburger i { transition: none; }
 }
+
+
+/* ---- Quality pass, 1 Jan 2027: discipline with intent ---- */
+::selection { background: var(--accent); color: var(--paper); }
+html { scrollbar-width: thin; scrollbar-color: var(--link-line) var(--paper); }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--link-line); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.field-row:focus-within { border-bottom-color: var(--accent); }
+button:disabled { cursor: default; }
+
+.hero-day { color: var(--grey); margin-top: 14px; font-size: 15px; }
+.digit { display: inline-block; height: 1em; overflow: hidden;
+  vertical-align: bottom; }
+.digit-col { display: grid; transition: transform .55s cubic-bezier(.65, 0, .35, 1); }
+.digit-col span { height: 1em; line-height: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .digit-col { transition: none; }
+}
+
+/* Row hover: inversion, the Interelle move. Paper text on ink,
+   accent stays accent. Open and sold rows do not invert. */
+button.index-row { padding-left: 16px; padding-right: 16px;
+  margin-left: -16px; margin-right: -16px; width: calc(100% + 32px);
+  transition: background .3s ease, color .3s ease; }
+button.index-row:not(.sold):not(.open):hover,
+button.index-row:not(.sold):not(.open):focus-visible {
+  background: var(--ink); color: var(--paper); }
+button.index-row:not(.sold):not(.open):hover .idx,
+button.index-row:not(.sold):not(.open):hover .row-meta,
+button.index-row:not(.sold):not(.open):focus-visible .idx,
+button.index-row:not(.sold):not(.open):focus-visible .row-meta {
+  color: var(--line); }
+button.index-row:not(.sold):not(.open):hover .row-main-text {
+  text-decoration: none; }
+.index-row.open .row-main-text { text-decoration: underline;
+  text-underline-offset: 8px; text-decoration-thickness: 2px; }
+.row-meta { display: block; }
+
+.error { color: var(--accent); font-weight: 500; margin: 0 0 24px;
+  max-width: 46em; }
+.pay-alt { font-size: 17px; }
+.pay-row button:disabled { opacity: .45; }
+.route-filter { max-width: 420px; margin-bottom: 44px; }
+.copy-ref { font-size: 14px; }
+
+.chat-line { grid-template-columns: 44px 64px 1fr; }
+.chat-line .who { color: var(--grey); font-weight: 500; }
+.quick-row { display: flex; flex-wrap: wrap; gap: 14px 36px;
+  margin-top: 36px; }
+.quick-row .u-link { font-size: 18px; }
+@media (max-width: 760px) {
+  .chat-line { grid-template-columns: 36px 52px 1fr; gap: 14px; }
+}
+
+.index-row.dense { padding-top: 20px; padding-bottom: 20px; }
+.index-row.dense .row-main-text { font-size: clamp(24px, 3.4vw, 36px); }
+.sold-bar { height: 2px; background: var(--line); margin-top: 14px;
+  max-width: 420px; }
+.sold-bar i { display: block; height: 100%; background: var(--ink); }
+
+.menu-line { display: block; overflow: hidden; }
+.menu nav button { display: block; }
+.wordmark { text-align: left; }

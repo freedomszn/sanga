@@ -24,10 +24,14 @@ export function Header({ view, menuNext, onNavigate }: Props) {
     <>
       <header>
         <div className="wrap header-in">
-          <span className="wordmark">Sanga<span className="test">TEST</span></span>
-          <nav className="main">
+          <button className="wordmark" onClick={() => go("book")}
+            aria-label="Sanga, book">
+            Sanga<span className="test">TEST</span>
+          </button>
+          <nav className="main" aria-label="Main">
             {NAV.map((n) => (
               <button key={n.view} onClick={() => go(n.view)}
+                aria-current={view === n.view ? "page" : undefined}
                 className={view === n.view ? "active" : ""}>
                 {n.label}
               </button>
@@ -47,15 +51,25 @@ export function Header({ view, menuNext, onNavigate }: Props) {
             exit={{ height: 0 }}
             transition={{ duration: reduce ? 0 : 0.45, ease: [0.65, 0, 0.35, 1] }}>
             <div className="wrap">
-              <nav>
-                {NAV.map((n) => (
-                  <button key={n.view} onClick={() => go(n.view)}
-                    className={view === n.view ? "active" : ""}>
-                    {n.label}
-                  </button>
+              <nav aria-label="Menu">
+                {NAV.map((n, i) => (
+                  <span className="menu-line" key={n.view}>
+                    <motion.button onClick={() => go(n.view)}
+                      aria-current={view === n.view ? "page" : undefined}
+                      className={view === n.view ? "active" : ""}
+                      initial={{ y: reduce ? 0 : "110%" }}
+                      animate={{ y: 0 }}
+                      transition={{
+                        duration: reduce ? 0 : 0.55,
+                        delay: reduce ? 0 : 0.06 + i * 0.07,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}>
+                      {n.label}
+                    </motion.button>
+                  </span>
                 ))}
               </nav>
-              <p className="menu-meta">{menuNext}</p>
+              <p className="menu-meta num">{menuNext}</p>
             </div>
           </motion.div>
         )}
@@ -69,7 +83,7 @@ export function Footer({ onNavigate }: { onNavigate: (v: View) => void }) {
     <footer>
       <div className="wrap">
         <span className="wordmark">Sanga</span>
-        <nav>
+        <nav aria-label="Footer">
           {NAV.map((n) => (
             <button key={n.view} onClick={() => onNavigate(n.view)}>
               {n.label}

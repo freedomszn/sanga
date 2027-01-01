@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CAPACITY, FEE, type Departure, type Route } from "../data/routes";
 import { idx, naira, pad2 } from "../lib/format";
@@ -8,50 +8,86 @@ interface Props {
   index: number;
   route: Route;
   departure: Departure;
+  gone: boolean;
   open: boolean;
   onToggle: () => void;
   onPay: (method: "card" | "transfer", name: string, phone: string) => void;
   onWhatsApp: () => void;
 }
 
-/** One numbered index row; expands (motion layout height) into hold + pay. */
+const HOLD_SECONDS = 600;
+
+/**
+ * One numbered index row. Hover inverts it, Interelle discipline.
+ * Expands (motion layout height) into the hold: spaces diagram,
+ * fare/fee split, guest fields, 10-minute clock, paper payment.
+ */
 export function DepartureRow(p: Props) {
   const { route: r, departure: d } = p;
   const sold = d.left === 0;
+  const dead = sold || p.gone;
   const reduce = useReducedMotion();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [holdLeft, setHoldLeft] = useState(600);
+  const [error, setError] = useState<string | null>(null);
+  const [paying, setPaying] = useState<"card" | "transfer" | null>(null);
+  const [holdLeft, setHoldLeft] = useState(HOLD_SECONDS);
+  const [expired, setExpired] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!p.open) return;
-    setHoldLeft(600);
-    const t = setInterval(() => setHoldLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => clearInterval(t);
-  }, [p.open]);
+    setHoldLeft(HOLD_SECONDS);
+    setExpired(false);
+    setError(null);
+    setPaying(null);
+    const focus = setTimeout(() => nameRef.current?.focus(), reduce ? 0 : 450);
+    const t = setInterval(() => setHoldLeft((s) => {
+      if (s <= 1) { setExpired(true); return 0; }
+      return s - 1;
+    }), 1000);
+    return () => { clearTimeout(focus); clearInterval(t); };
+  }, [p.open, reduce]);
+
+  const rehold = () => { setHoldLeft(HOLD_SECONDS); setExpired(false); };
+
+  const attempt = (method: "card" | "transfer") => {
+    if (expired) { setError("The hold ran out. Hold the space again."); return; }
+    if (!name.trim()) { setError("Your name, so the ticket has a name on it."); nameRef.current?.focus(); return; }
+    if (phone.replace(/\D/g, "").length < 7) {
+      setError("A phone number we can find the ticket with."); return;
+    }
+    setError(null);
+    setPaying(method);
+    setTimeout(() => p.onPay(method, name, phone), reduce ? 0 : 700);
+  };
 
   return (
     <div className="row-wrap">
-      <button className={`index-row${sold ? " sold" : ""}`} disabled={sold}
-        aria-expanded={p.open} onClick={p.onToggle}>
+      <button className={`index-row${dead ? " sold" : ""}${p.open ? " open" : ""}`}
+        disabled={dead} aria-expanded={p.open} onClick={p.onToggle}>
         <span className="idx num">{idx(p.index)}</span>
         <span>
           <span className="row-main-text num">{d.time}</span>
-          <span className="row-meta" style={{ display: "block" }}>
+          <span className="row-meta">
             ICB-{r.code} · Uyo Main Terminal ·{" "}
-            {sold ? "sold out" : d.left <= 5
+            {p.gone ? "gone" : sold ? "sold out" : d.left <= 5
               ? <span className="low">{d.left} spaces left</span>
               : `${d.left} spaces left`}
           </span>
         </span>
         <span className="row-side">
-          {!sold && <span className="hold-link">Hold space <Arrow /></span>}
+          {!dead && (
+            <span className="hold-link">
+              {p.open ? "Close" : "Hold space"} <Arrow />
+            </span>
+          )}
           <span className="fare num">{naira(r.fare + FEE)}</span>
         </span>
       </button>
 
       <AnimatePresence initial={false}>
-        {p.open && !sold && (
+        {p.open && !dead && (
           <motion.div className="detail"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
@@ -79,40 +115,57 @@ export function DepartureRow(p: Props) {
                 <b className="num">{naira(FEE)}</b></div>
               <div className="split total"><span>Total, locked</span>
                 <b className="num">{naira(r.fare + FEE)}</b></div>
-              <p className="hold">Space held for you{" "}
-                <span className="clock num">
-                  {pad2(Math.floor(holdLeft / 60))}:{pad2(holdLeft % 60)}
-                </span>
-              </p>
+
+              {expired ? (
+                <p className="hold">
+                  The hold ran out, the space went back.{" "}
+                  <button className="u-link" onClick={rehold}>
+                    Hold it again
+                  </button>
+                </p>
+              ) : (
+                <p className="hold">Space held for you{" "}
+                  <span className="clock num" role="timer"
+                    aria-label={`${Math.floor(holdLeft / 60)} minutes ${holdLeft % 60} seconds left on the hold`}>
+                    <span aria-hidden="true">
+                      {pad2(Math.floor(holdLeft / 60))}:{pad2(holdLeft % 60)}
+                    </span>
+                  </span>
+                </p>
+              )}
+
               <div className="guest">
                 <div className="field">
-                  <label htmlFor="g-name">Your name</label>
+                  <label htmlFor={`g-name-${p.index}`}>Your name</label>
                   <div className="field-row">
-                    <input id="g-name" placeholder="Full name"
-                      autoComplete="name" value={name}
-                      onChange={(e) => setName(e.target.value)} />
+                    <input id={`g-name-${p.index}`} ref={nameRef}
+                      placeholder="Full name" autoComplete="name"
+                      value={name} onChange={(e) => setName(e.target.value)} />
                   </div>
                 </div>
                 <div className="field">
-                  <label htmlFor="g-phone">Phone</label>
+                  <label htmlFor={`g-phone-${p.index}`}>Phone</label>
                   <div className="field-row">
-                    <input id="g-phone" inputMode="tel"
+                    <input id={`g-phone-${p.index}`} inputMode="tel"
                       placeholder="0916 000 0000" autoComplete="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)} />
+                      value={phone} onChange={(e) => setPhone(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") attempt("card"); }} />
                   </div>
                 </div>
               </div>
+
+              {error && <p className="error" role="alert">{error}</p>}
+
               <div className="pay-row">
-                <button className="pay-link"
-                  onClick={() => p.onPay("card", name, phone)}>
-                  Pay {naira(r.fare + FEE)} by card <Arrow />
+                <button className="pay-link" disabled={paying !== null}
+                  onClick={() => attempt("card")}>
+                  {paying === "card" ? "Paying…" : <>Pay {naira(r.fare + FEE)} by card <Arrow /></>}
                 </button>
-                <button className="u-link" style={{ fontSize: 17 }}
-                  onClick={() => p.onPay("transfer", name, phone)}>
-                  Pay by transfer
+                <button className="u-link pay-alt" disabled={paying !== null}
+                  onClick={() => attempt("transfer")}>
+                  {paying === "transfer" ? "Paying…" : "Pay by transfer"}
                 </button>
-                <button className="u-link" style={{ fontSize: 17 }}
+                <button className="u-link pay-alt" disabled={paying !== null}
                   onClick={p.onWhatsApp}>
                   Book on WhatsApp <Arrow />
                 </button>
