@@ -15,23 +15,28 @@ export function Home({ go }: { go: Go }) {
   return (
     <main>
       <section className="hero wrap">
-        <div className="hero-panel">
-          <p className="eyebrow">(your journey around Akwa Ibom)</p>
-          <h1>Getting there should be the easy part.</h1>
-          <p className="hero-sub">
-            Find your destination, check your fare and plan your next journey
-            with Sanga.
-          </p>
-          <div id="journey-search" className="hero-search">
-            <JourneySearch go={go} />
+        <div className="hero-grid">
+          <div>
+            <p className="eyebrow">Your journey around Akwa Ibom</p>
+            <h1>Getting there should be the <em>easy</em> part.</h1>
+            <p className="hero-sub">
+              Find your destination, check your fare and plan your next journey
+              with Sanga.
+            </p>
           </div>
+          <div className="hero-photo">
+            <img src="/bus-1600.webp" alt="Passengers boarding a city bus" />
+          </div>
+        </div>
+        <div id="journey-search" className="hero-search">
+          <JourneySearch go={go} />
         </div>
       </section>
 
       <section className="wrap section">
         <div className="section-head">
           <div>
-            <p className="eyebrow">(popular destinations)</p>
+            <p className="eyebrow">Popular destinations</p>
             <h2>Where are you going?</h2>
           </div>
           <button className="text-link" onClick={() => go({ name: "routes" })}>
@@ -46,7 +51,7 @@ export function Home({ go }: { go: Go }) {
       </section>
 
       <section className="wrap section">
-        <p className="eyebrow">(how travelling works)</p>
+        <p className="eyebrow">How travelling works</p>
         <h2>Three steps, no queue.</h2>
         <ol className="steps">
           {STEPS.map(([title, body], i) => (
@@ -62,7 +67,7 @@ export function Home({ go }: { go: Go }) {
       <section className="wrap section">
         <div className="section-head">
           <div>
-            <p className="eyebrow">(the terminal)</p>
+            <p className="eyebrow">The terminal</p>
             <h2>Where you board.</h2>
           </div>
         </div>

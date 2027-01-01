@@ -54,19 +54,28 @@ export function Book({ routeId, go }: { routeId?: string; go: Go }) {
 
   return (
     <main className="wrap page narrow">
-      <p className="eyebrow">(book a journey)</p>
+      <p className="eyebrow">Book a journey</p>
       <h1 className="page-title">Book a trip</h1>
       <p className="proto-banner">
         Prototype booking. This does not reserve a seat or take payment yet —
         it shows how booking will work.
       </p>
-      <ol className="book-steps" aria-label="Booking steps">
-        {["Journey", "Passenger", "Review", "Done"].map((label, i) => (
-          <li key={label} className={step === i + 1 ? "on" : step > i + 1 ? "done" : ""}>
-            {label}
-          </li>
-        ))}
-      </ol>
+      <div className="book-progress">
+        <p className="book-progress-label">
+          Step {step} of 4 · {["Journey", "Passenger", "Review", "Done"][step - 1]}
+        </p>
+        <div className="book-track" aria-hidden="true">
+          <div className="book-fill" style={{ width: `${step * 25}%` }} />
+        </div>
+        <ol className="book-step-names" aria-label="Booking steps">
+          {["Journey", "Passenger", "Review", "Done"].map((label, i) => (
+            <li key={label} className={step === i + 1 ? "on" : step > i + 1 ? "done" : ""}
+              aria-current={step === i + 1 ? "step" : undefined}>
+              {step > i + 1 ? "✓ " : ""}{label}
+            </li>
+          ))}
+        </ol>
+      </div>
 
       {step === 1 && (
         <section className="card form-card">
@@ -111,7 +120,7 @@ export function Book({ routeId, go }: { routeId?: string; go: Go }) {
           </div>
           {route && <FareSplit fare={route.fare} passengers={passengers} total={total} />}
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="btn btn-red" onClick={next}>
+          <button className="btn btn-green" onClick={next}>
             Continue
           </button>
         </section>
@@ -139,11 +148,11 @@ export function Book({ routeId, go }: { routeId?: string; go: Go }) {
             />
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="row-actions">
+          <div className="row-actions sticky-action">
             <button className="btn btn-ghost" onClick={() => setStep(1)}>
               Back
             </button>
-            <button className="btn btn-red" onClick={next}>
+            <button className="btn btn-green" onClick={next}>
               Review booking
             </button>
           </div>
@@ -165,11 +174,11 @@ export function Book({ routeId, go }: { routeId?: string; go: Go }) {
             Confirming creates a prototype record on this device only. No seat
             is reserved and no payment is taken.
           </p>
-          <div className="row-actions">
+          <div className="row-actions sticky-action">
             <button className="btn btn-ghost" onClick={() => setStep(2)}>
               Back
             </button>
-            <button className="btn btn-red" onClick={confirm}>
+            <button className="btn btn-green" onClick={confirm}>
               Create prototype booking
             </button>
           </div>
@@ -185,7 +194,7 @@ export function Book({ routeId, go }: { routeId?: string; go: Go }) {
             system, not this page.
           </p>
           <TicketCard booking={booking} />
-          <div className="row-actions">
+          <div className="row-actions sticky-action">
             <button className="btn btn-green" onClick={() => go({ name: "tickets" })}>
               My tickets
             </button>

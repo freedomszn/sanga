@@ -5,53 +5,29 @@ import type { Route } from "../types/route";
 
 export function DestinationCard({ route, go }: { route: Route; go: Go }) {
   return (
-    <article className="dest-card">
-      <div>
-        <p className="dest-from">From {ORIGIN}</p>
-        <h3>{route.destination}</h3>
-        {route.description && <p className="dest-desc">{route.description}</p>}
-      </div>
-      <div className="dest-foot">
-        <p className="dest-fare">
-          {naira(route.fare)} <span>reference fare</span>
-        </p>
-        <button
-          className="btn btn-ghost btn-sm"
-          onClick={() => go({ name: "route", id: route.id })}
-        >
-          View route
-        </button>
-      </div>
-    </article>
+    <button className="dest-card" onClick={() => go({ name: "route", id: route.id })}
+      aria-label={`Route to ${route.destination}, reference fare ${naira(route.fare)}`}>
+      <span className="dest-from">From {ORIGIN}</span>
+      <h3>{route.destination}</h3>
+      {route.description && <span className="dest-desc">{route.description}</span>}
+      <span className="dest-foot">
+        <span className="dest-fare">{naira(route.fare)}<span>reference fare</span></span>
+        <span className="dest-go">View route →</span>
+      </span>
+    </button>
   );
 }
 
 export function RouteRow({ route, go }: { route: Route; go: Go }) {
   return (
-    <article className="route-row">
-      <div className="route-main">
+    <button className="route-row" onClick={() => go({ name: "route", id: route.id })}
+      aria-label={`Route ${route.code} to ${route.destination}, reference fare ${naira(route.fare)}`}>
+      <span className="route-main">
         <h3>{route.destination}</h3>
-        <p>
-          Route {route.code} · {route.lga} LGA · boards at {route.terminal}
-        </p>
-      </div>
-      <p className="route-fare">
-        {naira(route.fare)} <span>reference fare</span>
-      </p>
-      <div className="route-actions">
-        <button
-          className="btn btn-ghost btn-sm"
-          onClick={() => go({ name: "route", id: route.id })}
-        >
-          Details
-        </button>
-        <button
-          className="btn btn-green btn-sm"
-          onClick={() => go({ name: "book", routeId: route.id })}
-        >
-          Book
-        </button>
-      </div>
-    </article>
+        <p>Route {route.code} · {route.lga} LGA · boards at {route.terminal}</p>
+      </span>
+      <span className="route-fare">{naira(route.fare)}<span>reference fare</span></span>
+      <span className="route-arrow" aria-hidden="true">→</span>
+    </button>
   );
 }

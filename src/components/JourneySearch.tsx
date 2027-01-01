@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FEE, ORIGIN, ROUTES } from "../data/routes";
+import { FEE, ORIGIN, POPULAR_IDS, ROUTES } from "../data/routes";
 import { naira, prettyDate } from "../lib/format";
 import type { Go } from "../lib/nav";
 import { todayISO } from "../services/booking";
@@ -66,6 +66,10 @@ export function JourneySearch({ go }: { go: Go }) {
             ))}
           </select>
         </label>
+        <button type="button" className="swap-btn" aria-label="Swap start and destination"
+          onClick={() => { if (dest) { setOrigin(dest); setDest(origin); } }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>
+        </button>
         <label className="field">
           <span>To</span>
           <select value={dest} onChange={(e) => setDest(e.target.value)}>
@@ -97,9 +101,18 @@ export function JourneySearch({ go }: { go: Go }) {
             ))}
           </select>
         </label>
-        <button className="btn btn-red search-btn" type="submit" disabled={loading}>
+        <button className="btn btn-green search-btn" type="submit" disabled={loading}>
           {loading ? "Checking…" : "Search"}
         </button>
+      </div>
+      <div className="chip-row">
+        <span className="chip-row-label">Popular:</span>
+        {POPULAR_IDS.map((id) => ROUTES.find((r) => r.id === id)!).map((r) => (
+          <button key={r.id} type="button" className="route-chip"
+            onClick={() => { setOrigin(ORIGIN); setDest(r.destination); setError(""); }}>
+            Uyo → {r.destination}
+          </button>
+        ))}
       </div>
       <p className="search-note">
         Search checks route and fare information. It does not confirm a live
