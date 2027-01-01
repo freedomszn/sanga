@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import type { NextDeparture } from "../data/routes";
-import { pad2 } from "../lib/format";
+import { ROUTES, type NextDeparture } from "../data/routes";
+import { naira, pad2 } from "../lib/format";
+import { Arrow } from "./Arrow";
 
 /** One rolling digit: a column of 0-9 translated to the live value. */
 function Digit({ value }: { value: number }) {
@@ -20,7 +21,8 @@ function Rolling({ text }: { text: string }) {
   return (
     <>
       {text.split("").map((c, i) =>
-        /\d/.test(c) ? <Digit key={i} value={Number(c)} /> : <span key={i}>{c}</span>,
+        /\d/.test(c) ? <Digit key={i} value={Number(c)} />
+          : <span key={i}>{c}</span>,
       )}
     </>
   );
@@ -35,13 +37,26 @@ function useNow(): number {
   return now;
 }
 
+interface Props {
+  next: NextDeparture;
+  routeIdx: number;
+  day: number;
+  seats: number;
+  onRoute: (i: number) => void;
+  onDay: (d: number) => void;
+  onSeats: (n: number) => void;
+  onSearch: () => void;
+}
+
 /**
- * Hero: the next departure is the one dominant thing, void around it.
- * GSAP words-rise once; countdown digits roll. Nothing else competes.
+ * Deep-green hero panel with the white booking search card inside,
+ * Greenora structure tailored to a bus terminal: from, destination,
+ * day, spaces, search. Next-bus line carries the live countdown.
  */
-export function Hero({ next }: { next: NextDeparture }) {
+export function Hero(p: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const now = useNow();
+  const { next } = p;
 
   let s = Math.max(0, Math.floor((next.when.getTime() - now) / 1000));
   const d = Math.floor(s / 86400); s %= 86400;
@@ -53,49 +68,93 @@ export function Hero({ next }: { next: NextDeparture }) {
   parts.push([pad2(h), "h"], [pad2(m), "m"], [pad2(sec), "s"]);
   const spoken = parts.map(([v, u]) => `${Number(v)}${u}`).join(" ");
 
-  const dayLabel = next.when.toLocaleDateString("en-NG", {
-    weekday: "long", day: "numeric", month: "long",
-  });
-
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const words = el.querySelectorAll("h1 span i");
-    const quiet = el.querySelectorAll(".hero-label, .countdown, .hero-day");
+    const rise = el.querySelectorAll(".rise");
     const ctx = gsap.context(() => {
-      gsap.fromTo(words, { yPercent: 105 },
-        { yPercent: 0, duration: 1, ease: "power4.out", stagger: 0.14 });
-      gsap.fromTo(quiet, { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out",
-          stagger: 0.12, delay: 0.35 });
+      gsap.fromTo(rise, { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.9, ease: "power3.out",
+          stagger: 0.12 });
     }, el);
-    const safety = setTimeout(() => {
-      gsap.set(words, { yPercent: 0 });
-      gsap.set(quiet, { opacity: 1, y: 0 });
-    }, 1800);
+    const safety = setTimeout(
+      () => gsap.set(rise, { opacity: 1, y: 0 }), 1800);
     return () => { clearTimeout(safety); ctx.revert(); };
-  }, [next.time, next.route.short]);
+  }, []);
 
   return (
-    <div className="wrap hero" ref={rootRef}>
-      <p className="hero-label">
-        Next bus from Uyo Main Terminal · {next.left} spaces left · simulated
-      </p>
-      <h1>
-        <span><i className="num">{next.time}</i></span>
-        <span><i>{next.route.short}</i></span>
-      </h1>
-      <p className="countdown num" role="timer"
-        aria-label={`Departs in ${spoken}`}>
-        {parts.map(([v, u], i) => (
-          <span key={u}>
-            <Rolling text={v} /><span className="unit">{u}</span>
-            {i < parts.length - 1 && <span className="sep">:</span>}
+    <div className="hero-band">
+      <div className="hero" ref={rootRef}>
+        <p className="eyebrow on-deep rise">(book your ride)</p>
+        <h1 className="rise">
+          Book your bus ride from <span className="hl">Uyo</span>, before
+          the terminal.
+        </h1>
+        <p className="hero-sub rise">
+          Ibom City Bus departures from Uyo Main Terminal. Pick a
+          destination, hold your space for 10 minutes, pay, and show
+          your ticket at boarding. No account, no queue.
+        </p>
+        <div className="next-line rise">
+          <span className="chip soft num">
+            Next bus {next.time} to {next.route.short}
           </span>
-        ))}
-      </p>
-      <p className="hero-day">{dayLabel} · Route {next.route.code}</p>
+          <span className="chip num">{next.left} spaces left</span>
+          <span className="countdown num" role="timer"
+            aria-label={`Departs in ${spoken}`}>
+            {parts.map(([v, u], i) => (
+              <span key={u}>
+                <Rolling text={v} /><span className="unit">{u}</span>
+                {i < parts.length - 1 && <span> : </span>}
+              </span>
+            ))}
+          </span>
+        </div>
+
+        <form className="search-card rise"
+          onSubmit={(e) => { e.preventDefault(); p.onSearch(); }}>
+          <div className="field">
+            <label>From</label>
+            <div className="static">Uyo Main Terminal</div>
+          </div>
+          <div className="field">
+            <label htmlFor="dest">Destination</label>
+            <select id="dest" value={p.routeIdx}
+              onChange={(e) => p.onRoute(+e.target.value)}>
+              {ROUTES.map((r, i) => (
+                <option key={r.code} value={i}>
+                  {r.dest} · {naira(r.fare)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="day">Day</label>
+            <select id="day" value={p.day}
+              onChange={(e) => p.onDay(+e.target.value)}>
+              <option value={0}>Today</option>
+              <option value={1}>Tomorrow</option>
+              <option value={2}>Day after tomorrow</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="seats">Spaces</label>
+            <select id="seats" value={p.seats}
+              onChange={(e) => p.onSeats(+e.target.value)}>
+              {[1, 2, 3, 4].map((n) => (
+                <option key={n} value={n}>
+                  {n} {n === 1 ? "space" : "spaces"}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button className="cta" type="submit">
+            Search buses
+            <span className="disc"><Arrow /></span>
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

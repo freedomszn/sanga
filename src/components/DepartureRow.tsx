@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CAPACITY, FEE, type Departure, type Route } from "../data/routes";
-import { idx, naira, pad2 } from "../lib/format";
+import { naira, pad2 } from "../lib/format";
 import { Arrow } from "./Arrow";
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
   route: Route;
   departure: Departure;
   gone: boolean;
+  seats: number;
   open: boolean;
   onToggle: () => void;
   onPay: (method: "card" | "transfer", name: string, phone: string) => void;
@@ -18,13 +19,13 @@ interface Props {
 const HOLD_SECONDS = 600;
 
 /**
- * One numbered index row. Hover inverts it, Interelle discipline.
- * Expands (motion layout height) into the hold: spaces diagram,
- * fare/fee split, guest fields, 10-minute clock, paper payment.
+ * One departure card. Time, route chips, spaces, price, pill action.
+ * Expands (motion height) into the hold: spaces diagram, fare/fee
+ * split, guest fields, 10-minute clock, payment.
  */
 export function DepartureRow(p: Props) {
   const { route: r, departure: d } = p;
-  const sold = d.left === 0;
+  const sold = d.left === 0 || d.left < p.seats;
   const dead = sold || p.gone;
   const reduce = useReducedMotion();
   const [name, setName] = useState("");
@@ -34,6 +35,7 @@ export function DepartureRow(p: Props) {
   const [holdLeft, setHoldLeft] = useState(HOLD_SECONDS);
   const [expired, setExpired] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
+  const total = r.fare * p.seats + FEE;
 
   useEffect(() => {
     if (!p.open) return;
@@ -63,26 +65,38 @@ export function DepartureRow(p: Props) {
   };
 
   return (
-    <div className="row-wrap">
-      <button className={`index-row${dead ? " sold" : ""}${p.open ? " open" : ""}`}
-        disabled={dead} aria-expanded={p.open} onClick={p.onToggle}>
-        <span className="idx num">{idx(p.index)}</span>
+    <div className="dep-card reveal">
+      <button className="dep-main" disabled={dead} aria-expanded={p.open}
+        onClick={p.onToggle}>
         <span>
-          <span className="row-main-text num">{d.time}</span>
-          <span className="row-meta">
-            ICB-{r.code} · Uyo Main Terminal ·{" "}
-            {p.gone ? "gone" : sold ? "sold out" : d.left <= 5
-              ? <span className="low">{d.left} spaces left</span>
-              : `${d.left} spaces left`}
+          <span className="dep-time num">{d.time}</span>
+          <span className="dep-meta" style={{ display: "block" }}>
+            Uyo Main Terminal to {r.dest}
           </span>
         </span>
-        <span className="row-side">
+        <span className="dep-chips">
+          <span className="chip soft">Route {r.code}</span>
+          <span className="chip grey">ICB-{r.code}</span>
+          {p.gone
+            ? <span className="chip grey">Gone</span>
+            : d.left === 0
+              ? <span className="chip grey">Sold out</span>
+              : <span className={`chip${d.left <= 5 ? " low" : ""}`}>
+                  {d.left} spaces left
+                </span>}
+        </span>
+        <span className="dep-side">
+          <span className="dep-price num">{naira(total)}
+            <small>{p.seats > 1
+              ? `${naira(r.fare)} × ${p.seats} + ${naira(FEE)} fee`
+              : `${naira(r.fare)} fare + ${naira(FEE)} fee`}</small>
+          </span>
           {!dead && (
-            <span className="hold-link">
-              {p.open ? "Close" : "Hold space"} <Arrow />
+            <span className="hold-pill">
+              {p.open ? "Close" : p.seats > 1 ? `Hold ${p.seats} spaces` : "Hold space"}
+              <span className="disc"><Arrow /></span>
             </span>
           )}
-          <span className="fare num">{naira(r.fare + FEE)}</span>
         </span>
       </button>
 
@@ -92,86 +106,92 @@ export function DepartureRow(p: Props) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 0.55, ease: [0.65, 0, 0.35, 1] }}>
+            transition={{ duration: reduce ? 0 : 0.55,
+              ease: [0.65, 0, 0.35, 1] }}>
             <div className="detail-in">
-              <div className="spaces"
-                aria-label={`${d.left} of ${CAPACITY} spaces left`}>
-                {Array.from({ length: CAPACITY }, (_, k) => {
-                  if (k === CAPACITY - d.left)
-                    return <i key={k} className="held" title="Held for you" />;
-                  if (k > CAPACITY - d.left)
-                    return <i key={k} title="Available" />;
-                  return <i key={k} className="taken" title="Taken" />;
-                })}
-              </div>
-              <div className="spaces-key">
-                Dashed is held for you, outline is available, hatched is
-                taken. A ticket is space on the bus; a specific seat is not
-                promised until the agency confirms its rule.
-              </div>
-              <div className="split"><span>Fare to the agency</span>
-                <b className="num">{naira(r.fare)}</b></div>
-              <div className="split"><span>Sanga fee</span>
-                <b className="num">{naira(FEE)}</b></div>
-              <div className="split total"><span>Total, locked</span>
-                <b className="num">{naira(r.fare + FEE)}</b></div>
-
-              {expired ? (
-                <p className="hold">
-                  The hold ran out, the space went back.{" "}
-                  <button className="u-link" onClick={rehold}>
-                    Hold it again
-                  </button>
+              <div>
+                <div className="spaces"
+                  aria-label={`${d.left} of ${CAPACITY} spaces left`}>
+                  {Array.from({ length: CAPACITY }, (_, k) => {
+                    const heldFrom = CAPACITY - d.left;
+                    if (k >= heldFrom && k < heldFrom + p.seats)
+                      return <i key={k} className="held" title="Held for you" />;
+                    if (k >= heldFrom)
+                      return <i key={k} title="Available" />;
+                    return <i key={k} className="taken" title="Taken" />;
+                  })}
+                </div>
+                <p className="spaces-key">
+                  Dashed is held for you, outline is available, hatched
+                  is taken. A ticket is space on the bus; a specific
+                  seat is not promised until the agency confirms its rule.
                 </p>
-              ) : (
-                <p className="hold">Space held for you{" "}
-                  <span className="clock num" role="timer"
-                    aria-label={`${Math.floor(holdLeft / 60)} minutes ${holdLeft % 60} seconds left on the hold`}>
-                    <span aria-hidden="true">
-                      {pad2(Math.floor(holdLeft / 60))}:{pad2(holdLeft % 60)}
+                {expired ? (
+                  <p className="hold-line">
+                    The hold ran out, the space went back.
+                    <button className="u-link" onClick={rehold}>
+                      Hold it again
+                    </button>
+                  </p>
+                ) : (
+                  <p className="hold-line">
+                    {p.seats > 1 ? `${p.seats} spaces` : "Space"} held for you
+                    <span className="clock num" role="timer"
+                      aria-label={`${Math.floor(holdLeft / 60)} minutes ${holdLeft % 60} seconds left on the hold`}>
+                      <span aria-hidden="true">
+                        {pad2(Math.floor(holdLeft / 60))}:{pad2(holdLeft % 60)}
+                      </span>
                     </span>
-                  </span>
-                </p>
-              )}
+                  </p>
+                )}
+              </div>
+              <div>
+                <div className="split">
+                  <span>Fare to the agency{p.seats > 1 ? ` × ${p.seats}` : ""}</span>
+                  <b className="num">{naira(r.fare * p.seats)}</b>
+                </div>
+                <div className="split"><span>Sanga fee</span>
+                  <b className="num">{naira(FEE)}</b></div>
+                <div className="split total"><span>Total, locked</span>
+                  <b className="num">{naira(total)}</b></div>
 
-              <div className="guest">
-                <div className="field">
-                  <label htmlFor={`g-name-${p.index}`}>Your name</label>
-                  <div className="field-row">
+                <div className="guest">
+                  <div className="field">
+                    <label htmlFor={`g-name-${p.index}`}>Your name</label>
                     <input id={`g-name-${p.index}`} ref={nameRef}
                       placeholder="Full name" autoComplete="name"
                       value={name} onChange={(e) => setName(e.target.value)} />
                   </div>
-                </div>
-                <div className="field">
-                  <label htmlFor={`g-phone-${p.index}`}>Phone</label>
-                  <div className="field-row">
+                  <div className="field">
+                    <label htmlFor={`g-phone-${p.index}`}>Phone</label>
                     <input id={`g-phone-${p.index}`} inputMode="tel"
                       placeholder="0916 000 0000" autoComplete="tel"
                       value={phone} onChange={(e) => setPhone(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter") attempt("card"); }} />
                   </div>
                 </div>
-              </div>
 
-              {error && <p className="error" role="alert">{error}</p>}
+                {error && <p className="error" role="alert">{error}</p>}
 
-              <div className="pay-row">
-                <button className="pay-link" disabled={paying !== null}
-                  onClick={() => attempt("card")}>
-                  {paying === "card" ? "Paying…" : <>Pay {naira(r.fare + FEE)} by card <Arrow /></>}
-                </button>
-                <button className="u-link pay-alt" disabled={paying !== null}
-                  onClick={() => attempt("transfer")}>
-                  {paying === "transfer" ? "Paying…" : "Pay by transfer"}
-                </button>
-                <button className="u-link pay-alt" disabled={paying !== null}
-                  onClick={p.onWhatsApp}>
-                  Book on WhatsApp <Arrow />
-                </button>
+                <div className="pay-row">
+                  <button className="cta" disabled={paying !== null}
+                    onClick={() => attempt("card")}>
+                    {paying === "card" ? "Paying…" : `Pay ${naira(total)} by card`}
+                    <span className="disc"><Arrow /></span>
+                  </button>
+                  <button className="u-link" disabled={paying !== null}
+                    onClick={() => attempt("transfer")}>
+                    {paying === "transfer" ? "Paying…" : "Pay by transfer"}
+                  </button>
+                  <button className="u-link" disabled={paying !== null}
+                    onClick={p.onWhatsApp}>
+                    Book on WhatsApp <Arrow />
+                  </button>
+                </div>
+                <p className="test-line">
+                  Payment is in test mode for now, so no real money moves.
+                </p>
               </div>
-              <p className="note">Paper payment in this sandbox.
-                No real money moves.</p>
             </div>
           </motion.div>
         )}

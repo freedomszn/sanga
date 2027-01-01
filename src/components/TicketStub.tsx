@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { FEE, type Ticket } from "../data/routes";
 import { naira } from "../lib/format";
 
-/** QR-style test code, seeded from the ticket reference. */
+/** QR-style code, seeded from the ticket reference. */
 function QrCode({ seed }: { seed: string }) {
   let h = 0;
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -20,14 +20,14 @@ function QrCode({ seed }: { seed: string }) {
     }
   }
   return (
-    <svg width="105" height="105" viewBox="0 0 105 105" fill="currentColor"
-      role="img" aria-label="Ticket QR code, test">
+    <svg width="120" height="120" viewBox="0 0 105 105" fill="currentColor"
+      role="img" aria-label="Ticket QR code">
       {cells}
     </svg>
   );
 }
 
-/** The stub: perforation, big time, references. Reveal is staggered. */
+/** Ticket: deep panel, white QR card. Reveal is staggered. */
 export function TicketStub({ ticket }: { ticket: Ticket }) {
   const reduce = useReducedMotion();
   const [copied, setCopied] = useState(false);
@@ -35,6 +35,7 @@ export function TicketStub({ ticket }: { ticket: Ticket }) {
     hidden: { opacity: 0, y: reduce ? 0 : 18 },
     show: { opacity: 1, y: 0 },
   };
+  const tr = { duration: reduce ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] as const };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(ticket.bookingRef);
@@ -46,27 +47,27 @@ export function TicketStub({ ticket }: { ticket: Ticket }) {
     <motion.div className="stub" initial="hidden" animate="show"
       transition={{ staggerChildren: reduce ? 0 : 0.09, delayChildren: 0.05 }}>
       <div>
-        <motion.div className="route" variants={item}
-          transition={{ duration: reduce ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
+        <motion.p className="eyebrow on-deep" variants={item} transition={tr}>
+          (your ticket)
+        </motion.p>
+        <motion.div className="route" variants={item} transition={tr}>
           Uyo Main Terminal to {ticket.dest}
         </motion.div>
-        <motion.div className="big num" variants={item}
-          transition={{ duration: reduce ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
+        <motion.div className="big num" variants={item} transition={tr}>
           {ticket.time}
         </motion.div>
-        <motion.div className="meta" variants={item}
-          transition={{ duration: reduce ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
+        <motion.div className="meta" variants={item} transition={tr}>
           {ticket.name} · {ticket.phone}<br />
-          Paid {naira(ticket.total)} by {ticket.method} · {naira(ticket.fare)} agency + {naira(FEE)} Sanga<br />
+          Paid {naira(ticket.total)} by {ticket.method} ·{" "}
+          {naira(ticket.fare)} agency + {naira(FEE)} Sanga<br />
           Show this at boarding. A screenshot works.
         </motion.div>
       </div>
-      <motion.div className="perf" variants={item}
-        transition={{ duration: reduce ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
+      <motion.div className="qr-card" variants={item} transition={tr}>
         <QrCode seed={ticket.ticketRef} />
-        <div className="ref num">{ticket.ticketRef}</div>
         <div className="ref num">{ticket.bookingRef}</div>
-        <button className="u-link copy-ref" onClick={copy}>
+        <div className="ref dim num">{ticket.ticketRef}</div>
+        <button className="u-link" onClick={copy}>
           {copied ? "Copied" : "Copy reference"}
         </button>
       </motion.div>

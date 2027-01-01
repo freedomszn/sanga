@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   CAPACITY, FEE, ROUTES, spaces, type Route, type Ticket,
 } from "../data/routes";
-import { idx, makeRef, naira } from "../lib/format";
+import { makeRef, naira } from "../lib/format";
 import { TicketStub } from "../components/TicketStub";
 import { Arrow } from "../components/Arrow";
 import { useRowReveals } from "../hooks/useRowReveals";
@@ -32,46 +32,52 @@ export function TicketView({ ticket }: { ticket: Ticket | null }) {
   };
 
   return (
-    <section>
-      <div className="wrap">
-        <div className="head">
-          <h2>My ticket</h2>
-          <p className="sub">Phone number and booking reference. No account.</p>
+    <>
+      <div className="page-head">
+        <div className="page-head-in">
+          <p className="eyebrow on-deep">(my ticket)</p>
+          <h2>Find your ticket</h2>
+          <p className="sub">Phone number and booking reference.
+            No account, no password.</p>
         </div>
-        <form className="search-grid" onSubmit={find}>
-          <div className="field">
-            <label htmlFor="find-phone">Phone</label>
-            <div className="field-row">
-              <input id="find-phone" inputMode="tel" placeholder="0916 000 0000"
-                autoComplete="tel"
-                value={phone} onChange={(e) => setPhone(e.target.value)} />
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor="find-ref">Booking reference</label>
-            <div className="field-row">
-              <input id="find-ref" placeholder="SNG-" autoComplete="off"
-                value={ref} onChange={(e) => setRef(e.target.value)} />
-            </div>
-          </div>
-          <button className="u-link" type="submit">Find ticket <Arrow /></button>
-        </form>
-        {error && <p className="error" role="alert">{error}</p>}
-        {result === "found" && ticket && <TicketStub ticket={ticket} />}
-        {result === "missing" && (
-          <p className="note" role="status">No ticket matches that phone and
-            reference. Check both and try again. In this test, only a
-            ticket booked in this browser exists.</p>
-        )}
       </div>
-    </section>
+      <section>
+        <div className="wrap">
+          <div className="card-panel">
+            <form className="find-grid" onSubmit={find}>
+              <div className="field">
+                <label htmlFor="find-phone">Phone</label>
+                <input id="find-phone" inputMode="tel"
+                  placeholder="0916 000 0000" autoComplete="tel"
+                  value={phone} onChange={(e) => setPhone(e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="find-ref">Booking reference</label>
+                <input id="find-ref" placeholder="SNG-" autoComplete="off"
+                  value={ref} onChange={(e) => setRef(e.target.value)} />
+              </div>
+              <button className="cta" type="submit">
+                Find ticket
+                <span className="disc"><Arrow /></span>
+              </button>
+            </form>
+            {error && <p className="error" role="alert">{error}</p>}
+            {result === "missing" && (
+              <p className="note" role="status">No ticket matches that
+                phone and reference. Check both and try again.</p>
+            )}
+          </div>
+          {result === "found" && ticket && <TicketStub ticket={ticket} />}
+        </div>
+      </section>
+    </>
   );
 }
 
 /*
-  WhatsApp simulator in the same discipline: numbered plain transcript,
-  quick replies as underline actions, no chat-bubble costume.
-  Full flow: destination, time, hold, name and phone, pay, ticket.
+  WhatsApp booking in the Greenora system: chat cards, quick-reply
+  pills. Full flow: destination, time, hold, name and phone, pay,
+  ticket.
 */
 interface Line { who: "you" | "sanga"; msg: string }
 type Stage =
@@ -149,7 +155,7 @@ export function WhatsAppView({ incoming, onTicket }: {
       }
       say(`Held: ${stage.time} to ${stage.route.dest} for ${stage.name}. ` +
         `Pay ${naira(stage.route.fare + FEE)} by card or transfer? ` +
-        `Paper payment in this test, no real money.`);
+        `Payment is in test mode for now, so no real money moves.`);
       setStage({ step: "pay", route: stage.route, time: stage.time,
         name: stage.name, phone: t });
       return;
@@ -207,59 +213,63 @@ export function WhatsAppView({ incoming, onTicket }: {
           : [];
 
   return (
-    <section>
-      <div className="wrap" ref={rootRef}>
-        <div className="head">
-          <h2>WhatsApp</h2>
-          <p className="sub">Booking in plain words. Simulator in this
-            test; the real line opens when the number is verified.</p>
+    <>
+      <div className="page-head">
+        <div className="page-head-in">
+          <p className="eyebrow on-deep">(whatsapp booking)</p>
+          <h2>Book in plain words</h2>
+          <p className="sub">Say where you are going. Sanga holds your
+            space, takes payment, and sends your ticket, all in chat.</p>
         </div>
-        <div aria-live="polite">
-          <AnimatePresence initial={false}>
-            {lines.map((l, i) => (
-              <motion.div className="chat-line" key={i}
-                initial={{ opacity: 0, y: reduce ? 0 : 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduce ? 0 : 0.45,
-                  ease: [0.22, 1, 0.36, 1] }}>
-                <span className="idx num">{idx(i)}</span>
-                <span className="who">{l.who}</span>
-                <p>{l.msg}</p>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-        {quick.length > 0 && (
-          <div className="quick-row">
-            {quick.map((q) => (
-              <button key={q} className="u-link"
-                onClick={() => send(q)}>{q}</button>
-            ))}
+      </div>
+      <section>
+        <div className="wrap" ref={rootRef}>
+          <div className="chat" aria-live="polite">
+            <AnimatePresence initial={false}>
+              {lines.map((l, i) => (
+                <motion.div className={`chat-line ${l.who}`} key={i}
+                  initial={{ opacity: 0, y: reduce ? 0 : 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.45,
+                    ease: [0.22, 1, 0.36, 1] }}>
+                  <p className="bubble">{l.msg}</p>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
-        )}
-        <form className="chatbar"
-          onSubmit={(e) => { e.preventDefault(); send(input); setInput(""); }}>
-          <div className="field-row">
+          {quick.length > 0 && (
+            <div className="quick-row">
+              {quick.map((q) => (
+                <button key={q} className="quick"
+                  onClick={() => send(q)}>{q}</button>
+              ))}
+            </div>
+          )}
+          <form className="chatbar"
+            onSubmit={(e) => { e.preventDefault(); send(input); setInput(""); }}>
             <input autoComplete="off" value={input}
               aria-label="Message Sanga"
               onChange={(e) => setInput(e.target.value)}
               placeholder="I want to go to UNIUYO tomorrow morning" />
-          </div>
-          <button className="u-link" type="submit">Send <Arrow /></button>
-        </form>
-        {ticket && <TicketStub ticket={ticket} />}
-        <div ref={endRef} />
-      </div>
-    </section>
+            <button className="cta" type="submit">
+              Send
+              <span className="disc"><Arrow /></span>
+            </button>
+          </form>
+          {ticket && <TicketStub ticket={ticket} />}
+          <div ref={endRef} />
+        </div>
+      </section>
+    </>
   );
 }
 
-/* Company: four arms, today, ledger. Density, no dashboard furniture. */
+/* Company: four arms, today, ledger, Greenora cards. */
 const ARMS: [string, string][] = [
-  ["Bank", "Paper accounts and virtual cards"],
+  ["Bank", "Accounts and virtual cards behind every payment"],
   ["Checkout", "SNG- invoices, card or transfer, refunds, webhooks"],
   ["Transport", "Departures, spaces left, 10-minute holds, tickets"],
-  ["WhatsApp", "Plain-words booking, simulator now, Meta when verified"],
+  ["WhatsApp", "Plain-words booking on the Sanga line"],
 ];
 
 export function CompanyView({ ticket }: { ticket: Ticket | null }) {
@@ -282,75 +292,77 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
 
   return (
     <div ref={rootRef}>
+      <div className="page-head">
+        <div className="page-head-in">
+          <p className="eyebrow on-deep">(company)</p>
+          <h2>One company, four arms</h2>
+          <p className="sub">Bank, checkout, transport and WhatsApp,
+            running on one ledger.</p>
+        </div>
+      </div>
       <section>
         <div className="wrap">
-          <div className="head">
-            <h2>Company</h2>
-            <p className="sub">Four arms, one ledger. Paper money in this test.</p>
-          </div>
-          {ARMS.map(([a, b], i) => (
-            <div className={`index-row dense${i === ARMS.length - 1 ? " last" : ""}`}
-              key={a}>
-              <span className="idx num">{idx(i)}</span>
-              <div>
-                <div className="row-main-text">{a}</div>
-                <div className="row-meta">{b}</div>
+          <div className="arm-grid">
+            {ARMS.map(([a, b]) => (
+              <div className="arm-card reveal" key={a}>
+                <span className="chip soft">Sanga {a}</span>
+                <h3 style={{ marginTop: 16 }}>{a}</h3>
+                <p>{b}</p>
               </div>
-              <span className="row-side">TEST</span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
-      <section>
+      <section className="band">
         <div className="wrap">
           <div className="head">
-            <h2>Today</h2>
+            <p className="eyebrow">(today)</p>
+            <h2>Today at the terminal</h2>
             <p className="sub num">
-              {soldTotal} of {capTotal} spaces sold across five routes, simulated.
+              {soldTotal} of {capTotal} spaces sold across five routes.
             </p>
           </div>
-          {today.map(({ r, ri, sold, capacity }) => (
-            <div className={`index-row dense${ri === ROUTES.length - 1 ? " last" : ""}`}
-              key={r.code}>
-              <span className="idx num">{idx(ri)}</span>
-              <div>
-                <div className="row-main-text">{r.dest}</div>
-                <div className="row-meta">
-                  Route {r.code} · {r.times.length} departures · {naira(r.fare)} fare
+          <div className="today-card">
+            {today.map(({ r, sold, capacity }) => (
+              <div className="today-row" key={r.code}>
+                <div>
+                  <div className="dest">{r.dest}</div>
+                  <div className="meta">
+                    Route {r.code} · {r.times.length} departures ·{" "}
+                    {naira(r.fare)} fare
+                  </div>
                 </div>
+                <span className="sold num">{sold}/{capacity} sold</span>
                 <div className="sold-bar" aria-hidden="true">
                   <i style={{ width: `${Math.round((sold / capacity) * 100)}%` }} />
                 </div>
               </div>
-              <span className="row-side">
-                <span className="fare num">{sold}/{capacity} sold</span>
-              </span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
       <section>
         <div className="wrap">
           <div className="head">
-            <h2>Ledger</h2>
-            <p className="sub">Fare and fee split on every booking.</p>
+            <p className="eyebrow">(ledger)</p>
+            <h2>Fare and fee, split clean</h2>
+            <p className="sub">Every booking splits the agency fare
+              from the Sanga fee the moment it is paid.</p>
           </div>
-          {events.length === 0
-            ? <p className="note">No booking yet in this session. Book a
-                space and the split appears here.</p>
-            : events.map(([a, b, v], i) => (
-              <div className={`index-row dense${i === events.length - 1 ? " last" : ""}`}
-                key={a}>
-                <span className="idx num">{idx(i)}</span>
-                <div>
-                  <div className="row-main-text">{a}</div>
-                  <div className="row-meta">{b}</div>
+          <div className="ledger-card">
+            {events.length === 0
+              ? <p className="ledger-empty">No booking yet in this
+                  session. Book a space and the split appears here.</p>
+              : events.map(([a, b, v]) => (
+                <div className="ledger-row" key={a}>
+                  <div>
+                    <div className="what">{a}</div>
+                    <div className="meta num">{b}</div>
+                  </div>
+                  <span className="amt num">{naira(v)}</span>
                 </div>
-                <span className="row-side">
-                  <span className="fare num">{naira(v)}</span>
-                </span>
-              </div>
-            ))}
+              ))}
+          </div>
         </div>
       </section>
     </div>

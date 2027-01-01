@@ -1,16 +1,23 @@
 /*
-  Sanga design tokens — the one place colour lives.
-  Warm ground represents Akwa Ibom (Freedom, 1 Jan 2027).
-  Palette experiment 5 is still unpicked: --accent is the 5B
-  burnt transport orange hypothesis. Swap it here and the whole
-  app follows. Accent appears only where it means something:
-  live countdown, low spaces (<= 5), hold action / pay, hold clock.
+  Sanga design tokens — Greenora system, tailored to a bus booking
+  product (Freedom, 1 Jan 2027: "try greenora now", real app, only
+  money is test). Deep green panels, white/#F5F5F5 bands, grey cards.
+  Accent experiment: Greenora's neon #41F241 was confirmed by Freedom
+  as the bad, non-complementing colour, so the bright green is tuned
+  down to a fresh green that sits with the deep green.
 */
 :root {
-  --paper: #f7f1e3;
-  --ink: #171410;
-  --line: #e0d2b8;
-  --grey: #756a58;
-  --accent: #b84a12; /* 5B hypothesis, unpicked */
-  --link-line: #c9b98f;
+  --deep: #0f2a1f;
+  --deep-2: #16382a;
+  --accent: #34c86b; /* tuned fresh green, not raw neon #41F241 */
+  --accent-soft: #e3f6ea;
+  --ink: #050505;
+  --body: #555555;
+  --grey: #666666;
+  --faint: #888888;
+  --band: #f5f5f5;
+  --card-grey: #f0f0f0;
+  --tile: #e0e0e0;
+  --line: #e6e6e6;
+  --white: #ffffff;
 }

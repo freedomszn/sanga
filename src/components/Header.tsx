@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { View } from "../data/routes";
+import { Arrow } from "./Arrow";
 
 const NAV: { view: View; label: string }[] = [
   { view: "book", label: "Book" },
@@ -15,18 +16,19 @@ interface Props {
   onNavigate: (v: View) => void;
 }
 
+/** Floating deep-green header card; menu expands inside it on mobile. */
 export function Header({ view, menuNext, onNavigate }: Props) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const go = (v: View) => { setOpen(false); onNavigate(v); };
 
   return (
-    <>
-      <header>
-        <div className="wrap header-in">
+    <header>
+      <div className="header-card">
+        <div className="header-in">
           <button className="wordmark" onClick={() => go("book")}
-            aria-label="Sanga, book">
-            Sanga<span className="test">TEST</span>
+            aria-label="Sanga, book a ride">
+            <span className="dot" aria-hidden="true" />Sanga
           </button>
           <nav className="main" aria-label="Main">
             {NAV.map((n) => (
@@ -39,60 +41,60 @@ export function Header({ view, menuNext, onNavigate }: Props) {
           </nav>
           <button id="menuBtn" aria-label="Menu" aria-expanded={open}
             onClick={() => setOpen(!open)}>
-            <span className={`hamburger${open ? " open" : ""}`}><i /><i /></span>
+            {open ? "Close" : "Menu"}
           </button>
         </div>
-      </header>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div className="menu"
-            initial={{ height: 0 }}
-            animate={{ height: "auto" }}
-            exit={{ height: 0 }}
-            transition={{ duration: reduce ? 0 : 0.45, ease: [0.65, 0, 0.35, 1] }}>
-            <div className="wrap">
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div className="menu"
+              initial={{ height: 0 }}
+              animate={{ height: "auto" }}
+              exit={{ height: 0 }}
+              transition={{ duration: reduce ? 0 : 0.45,
+                ease: [0.65, 0, 0.35, 1] }}>
               <nav aria-label="Menu">
-                {NAV.map((n, i) => (
-                  <span className="menu-line" key={n.view}>
-                    <motion.button onClick={() => go(n.view)}
-                      aria-current={view === n.view ? "page" : undefined}
-                      className={view === n.view ? "active" : ""}
-                      initial={{ y: reduce ? 0 : "110%" }}
-                      animate={{ y: 0 }}
-                      transition={{
-                        duration: reduce ? 0 : 0.55,
-                        delay: reduce ? 0 : 0.06 + i * 0.07,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}>
-                      {n.label}
-                    </motion.button>
-                  </span>
+                {NAV.map((n) => (
+                  <button key={n.view} onClick={() => go(n.view)}
+                    aria-current={view === n.view ? "page" : undefined}
+                    className={view === n.view ? "active" : ""}>
+                    {n.label}
+                  </button>
                 ))}
               </nav>
               <p className="menu-meta num">{menuNext}</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </header>
   );
 }
 
 export function Footer({ onNavigate }: { onNavigate: (v: View) => void }) {
   return (
     <footer>
-      <div className="wrap">
-        <span className="wordmark">Sanga</span>
-        <nav aria-label="Footer">
-          {NAV.map((n) => (
-            <button key={n.view} onClick={() => onNavigate(n.view)}>
-              {n.label}
-            </button>
-          ))}
-        </nav>
-        <p className="meta">
-          Uyo Main Terminal · Simulated departures, paper payment · TEST
-        </p>
+      <div className="footer-card">
+        <p className="eyebrow on-deep">(ready when you are)</p>
+        <h2>Your space on the next bus is one booking away.</h2>
+        <button className="cta" onClick={() => onNavigate("book")}>
+          Book a ride
+          <span className="disc"><Arrow /></span>
+        </button>
+        <div className="footer-bottom">
+          <span className="wordmark">
+            <span className="dot" aria-hidden="true" />Sanga
+          </span>
+          <nav aria-label="Footer">
+            {NAV.map((n) => (
+              <button key={n.view} onClick={() => onNavigate(n.view)}>
+                {n.label}
+              </button>
+            ))}
+          </nav>
+          <p className="footer-meta">
+            Ibom City Bus tickets · Uyo Main Terminal
+          </p>
+        </div>
       </div>
     </footer>
   );

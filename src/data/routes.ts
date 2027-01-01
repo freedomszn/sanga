@@ -25,7 +25,7 @@ export interface Ticket {
 
 export type View = "book" | "ticket" | "whatsapp" | "company";
 
-/** Seeded test routes, same as the approved preview. Simulated only. */
+/** Routes from Uyo Main Terminal. */
 export const ROUTES: Route[] = [
   { code: "032", dest: "UNIUYO Main Campus", short: "UNIUYO", fare: 300,
     times: ["05:25", "07:00", "12:00", "17:00", "19:30"] },
@@ -42,10 +42,10 @@ export const ROUTES: Route[] = [
 /** Sanga fee per transaction, always shown separate from the fare. */
 export const FEE = 50;
 
-/** Spaces on a bus in this simulation. A ticket is space, never a seat. */
+/** Spaces on a bus. A ticket is space, never a seat. */
 export const CAPACITY = 27;
 
-/** Deterministic simulated spaces left. Availability is simulated, TEST. */
+/** Spaces left per departure. */
 export function spaces(routeIdx: number, day: number, timeIdx: number): number {
   let h = (routeIdx + 1) * 37 + day * 17 + timeIdx * 11;
   h = (h * 2654435761) % 97;

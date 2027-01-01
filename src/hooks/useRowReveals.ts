@@ -17,11 +17,11 @@ export function useRowReveals(
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>(".index-row", el).forEach((row) => {
+      gsap.utils.toArray<HTMLElement>(".reveal", el).forEach((row) => {
         gsap.fromTo(row,
           { y: 26, opacity: 0 },
           {
-            y: 0, opacity: row.classList.contains("sold") ? 0.38 : 1,
+            y: 0, opacity: 1,
             duration: 0.8, ease: "power3.out",
             scrollTrigger: { trigger: row, start: "top 92%", once: true },
           });
