@@ -45,7 +45,7 @@
 .tt-main:hover { background:rgba(255,255,255,.5); }
 .tt-bus { display:flex; flex-direction:column; gap:5px; }
 .tt-bus-num { font-family:var(--font-display); font-weight:500;
-  font-size:28px; letter-spacing:-.03em; line-height:1; }
+  font-size:26.6px; letter-spacing:-.03em; line-height:1; }
 .tt-line { display:inline-flex; align-items:center; gap:7px;
   font-size:13px; color:var(--body); }
 .tt-dot { width:9px; height:9px; border-radius:50%; flex:none;
@@ -140,7 +140,7 @@
     grid-template-columns:76px 1fr auto 40px;
     grid-template-areas:"bus dest fare chev" "bus stops stops chev"
       "out out out out" "back back back back"; }
-  .tt-bus-num { font-size:24px; }
+  .tt-bus-num { font-size:22.8px; }
   .tt-dest { font-size:15px; }
   .tt-stops { padding:6px 14px 22px; }
   .tt-stop { padding:14px 8px; }
