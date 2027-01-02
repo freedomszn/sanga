@@ -112,9 +112,9 @@ export function Schedule() {
       <div className="page-head">
         <div className="wrap">
           <p className="eyebrow">(schedule)</p>
-          <h2>All buses. Every stop. Every time.</h2>
+          <h2>Every bus. Every stop. Every time.</h2>
           <p className="sub">
-            All buses leaves from Uyo Main Terminal and comes back there.
+            Every bus leaves from Uyo Main Terminal and comes back there.
             Every stop is for entering and getting down. Times at stops
             in between are estimates, so be there a few minutes early.
           </p>
