@@ -47,7 +47,7 @@ function StopRows({ route, query }: { route: ScheduleRoute; query: string }) {
   return (
     <div className="tt-stops">
       <div className="tt-stop-head" aria-hidden="true">
-        <span>Stop</span><span>Other buses here</span>
+        <span>Stop</span><span>Bus ID</span>
         <span>Est. departure time</span><span>Est. arrival time</span>
       </div>
       {route.stops.map((s) => {
@@ -59,7 +59,7 @@ function StopRows({ route, query }: { route: ScheduleRoute; query: string }) {
               {s.name}
             </span>
             <span className="tt-other num">
-              <span className="tt-cell-label">Other buses</span>
+              <span className="tt-cell-label">Bus ID</span>
               {s.other.length >= 31 ? "Every bus"
                 : s.other.length ? s.other.join(", ") : "None"}
             </span>
