@@ -26,6 +26,16 @@ function fmt(t: string): string {
   return `${hour}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 }
 
+/** Arrival back at the terminal: terminus departure + full journey. */
+function arrivalTimes(r: ScheduleRoute): string[] {
+  const total = r.stops[r.stops.length - 1]?.minutes ?? 0;
+  return r.back.map((t) => {
+    const [h, m] = t.split(":").map(Number);
+    const mins = h * 60 + m + total;
+    return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+  });
+}
+
 function Times({ times, label, cls = "" }: { times: string[]; label: string; cls?: string }) {
   return (
     <span className={`tt-times ${cls}`}>
@@ -167,7 +177,7 @@ export function Schedule() {
                       {r.stops.length}
                     </span>
                     <Times times={r.out} label="Departure time" cls="tt-out" />
-                    <Times times={r.back} label="Arrival time" cls="tt-back" />
+                    <Times times={arrivalTimes(r)} label="Arrival time" cls="tt-back" />
                     <span className="tt-chev" aria-hidden="true">
                       <i className="ri-arrow-down-s-line" />
                     </span>
