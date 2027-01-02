@@ -149,3 +149,19 @@
 
 /* Footer nav wraps now that Timetable joined it. */
 .footer-nav { flex-wrap:wrap; }
+
+/* Colour groups: line said once, buses under it. */
+.tt-group-head { display:flex; align-items:center; gap:10px;
+  padding:26px 28px 6px; }
+.tt-group-head i { font-size:22px; }
+.tt-group-name { font-family:var(--font-display); font-weight:500;
+  font-size:20px; letter-spacing:-.02em; }
+.tt-group-count { font-size:13px; color:var(--grey); margin-left:auto; }
+.tt-group .tt-row:last-child { border-bottom:1px solid var(--line); }
+.tt-group:last-of-type .tt-row:last-child { border-bottom:0; }
+.tt-bus { flex-direction:row; align-items:center; gap:10px; }
+.tt-bus-icon { font-size:22px; flex:none; }
+@media (max-width: 760px) {
+  .tt-group-head { padding:22px 20px 4px; }
+  .tt-bus { gap:7px; } .tt-bus-icon { font-size:19px; }
+}

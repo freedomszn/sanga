@@ -19,12 +19,19 @@ function matches(r: TimetableRoute, q: string): boolean {
     || r.stops.some((s) => norm(s.name).includes(q));
 }
 
+/** 15:24 -> 3:24 pm. People read am/pm faster than 24-hour time. */
+function fmt(t: string): string {
+  const [h, m] = t.split(":").map(Number);
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return `${hour}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+}
+
 function Times({ times, label, cls = "" }: { times: string[]; label: string; cls?: string }) {
   return (
     <span className={`tt-times ${cls}`}>
       <span className="tt-cell-label">{label}</span>
       {times.length
-        ? <span className="num">{times.join("  ·  ")}</span>
+        ? <span className="num">{times.map(fmt).join("  ·  ")}</span>
         : <span className="tt-none">No times yet</span>}
     </span>
   );
@@ -70,6 +77,16 @@ export function Timetable() {
   const reduce = useReducedMotion();
   const q = norm(query);
   const rows = useMemo(() => TIMETABLE.filter((r) => matches(r, q)), [q]);
+  // Group by colour line, in the order lines first appear. The line
+  // name and colour are said once per group, never repeated per bus.
+  const groups = useMemo(() => {
+    const map = new Map<string, TimetableRoute[]>();
+    for (const r of rows) {
+      const g = map.get(r.line);
+      if (g) g.push(r); else map.set(r.line, [r]);
+    }
+    return [...map.entries()];
+  }, [rows]);
 
   // A place search opens its buses, so the stop is right there.
   useEffect(() => {
@@ -91,6 +108,7 @@ export function Timetable() {
           <p className="eyebrow">(timetable)</p>
           <h2>Every bus. Every stop. Every time.</h2>
           <p className="sub">
+            Every bus leaves from Uyo Main Terminal and comes back there.
             Every stop is for entering and getting down. Times at stops
             in between are estimates, so be there a few minutes early.
           </p>
@@ -114,10 +132,20 @@ export function Timetable() {
           <div className="tt-table">
             <div className="tt-head" aria-hidden="true">
               <span>Bus</span><span>Goes to</span><span>Fare</span>
-              <span>Stops</span><span>Leaves Uyo</span>
-              <span>Leaves terminus, back to Uyo</span><span />
+              <span>Stops</span><span>Leaves terminal</span>
+              <span>Comes back</span><span />
             </div>
-            {rows.map((r) => {
+            {groups.map(([line, buses]) => (
+              <div key={line} className="tt-group">
+                <div className="tt-group-head">
+                  <i className="ri-bus-line" aria-hidden="true"
+                    style={{ color: LINE_COLOURS[line] ?? "var(--grey)" }} />
+                  <span className="tt-group-name">{line} Line</span>
+                  <span className="tt-group-count num">
+                    {buses.length} {buses.length === 1 ? "bus" : "buses"}
+                  </span>
+                </div>
+                {buses.map((r) => {
               const isOpen = open.has(r.bus);
               return (
                 <div key={r.bus}
@@ -126,16 +154,11 @@ export function Timetable() {
                     aria-label={`Bus ${r.bus} to ${r.dest}. ${isOpen ? "Hide" : "Show"} stops and times.`}
                     onClick={() => toggle(r.bus)}>
                     <span className="tt-bus">
+                      <i className="ri-bus-line tt-bus-icon" aria-hidden="true"
+                        style={{ color: LINE_COLOURS[r.line] ?? "var(--grey)" }} />
                       <span className="tt-bus-num num">{r.bus}</span>
-                      <span className="tt-line">
-                        <i className="tt-dot" aria-hidden="true"
-                          style={{ background: LINE_COLOURS[r.line] ?? "var(--grey)" }} />
-                        {r.line}
-                      </span>
                     </span>
-                    <span className="tt-dest">
-                      Uyo Main Terminal to {r.dest}
-                    </span>
+                    <span className="tt-dest">{r.dest}</span>
                     <span className="tt-fare num">
                       {r.fare ? naira(r.fare) : "Coming soon"}
                     </span>
@@ -143,8 +166,8 @@ export function Timetable() {
                       <span className="tt-cell-label">Stops</span>
                       {r.stops.length}
                     </span>
-                    <Times times={r.out} label="Leaves Uyo" cls="tt-out" />
-                    <Times times={r.back} label="Back to Uyo" cls="tt-back" />
+                    <Times times={r.out} label="Leaves terminal" cls="tt-out" />
+                    <Times times={r.back} label="Comes back" cls="tt-back" />
                     <span className="tt-chev" aria-hidden="true">
                       <i className="ri-arrow-down-s-line" />
                     </span>
@@ -162,7 +185,9 @@ export function Timetable() {
                   </AnimatePresence>
                 </div>
               );
-            })}
+                })}
+              </div>
+            ))}
             {rows.length === 0 && (
               <div className="tt-empty">
                 <i className="ri-bus-line" aria-hidden="true" />
