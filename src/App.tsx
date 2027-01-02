@@ -3,15 +3,18 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/
 import type { Ticket, View } from "./data/routes";
 import { Header, Footer } from "./components/Header";
 import { Book } from "./views/Book";
-import { Timetable } from "./views/Timetable";
+import { Schedule } from "./views/Schedule";
 import { CompanyView, TicketView, WhatsAppView } from "./views/Other";
 
 const PATHS: Record<View, string> = {
-  book: "/", timetable: "/timetable", ticket: "/ticket",
+  book: "/", schedule: "/schedule", ticket: "/ticket",
   whatsapp: "/whatsapp", company: "/company",
 };
-const viewFromPath = (path: string): View =>
-  (Object.entries(PATHS).find(([, p]) => p === path)?.[0] as View) ?? "book";
+const viewFromPath = (path: string): View => {
+  if (path === "/timetable") return "schedule"; // legacy link
+  return (Object.entries(PATHS).find(([, p]) => p === path)?.[0] as View)
+    ?? "book";
+};
 
 export default function App() {
   const [view, setView] = useState<View>(() =>
@@ -67,7 +70,7 @@ export default function App() {
                   navigate("whatsapp");
                 }} />
             )}
-            {view === "timetable" && <Timetable />}
+            {view === "schedule" && <Schedule />}
             {view === "ticket" && <TicketView ticket={ticket} />}
             {view === "whatsapp" && (
               <WhatsAppView onTicket={saveTicket}

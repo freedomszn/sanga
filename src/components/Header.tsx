@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { View } from "../data/routes";
 
 const NAV: [View, string][] = [
-  ["book", "Book"], ["timetable", "Timetable"], ["ticket", "My ticket"],
+  ["book", "Book"], ["schedule", "Schedule"], ["ticket", "My ticket"],
   ["whatsapp", "WhatsApp"], ["company", "Company"],
 ];
 

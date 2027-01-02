@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { TIMETABLE, type TimetableRoute } from "../data/timetable";
+import { SCHEDULE, type ScheduleRoute } from "../data/schedule";
 import { naira } from "../lib/format";
 
 const LINE_COLOURS: Record<string, string> = {
@@ -12,7 +12,7 @@ const LINE_COLOURS: Record<string, string> = {
 
 const norm = (s: string) => s.toLowerCase().trim();
 
-function matches(r: TimetableRoute, q: string): boolean {
+function matches(r: ScheduleRoute, q: string): boolean {
   if (!q) return true;
   return norm(r.bus).includes(q) || norm(r.dest).includes(q)
     || norm(r.terminus).includes(q) || norm(r.line).includes(q)
@@ -37,7 +37,7 @@ function Times({ times, label, cls = "" }: { times: string[]; label: string; cls
   );
 }
 
-function StopRows({ route, query }: { route: TimetableRoute; query: string }) {
+function StopRows({ route, query }: { route: ScheduleRoute; query: string }) {
   return (
     <div className="tt-stops">
       <div className="tt-stop-head" aria-hidden="true">
@@ -71,16 +71,16 @@ function StopRows({ route, query }: { route: TimetableRoute; query: string }) {
   );
 }
 
-export function Timetable() {
+export function Schedule() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Set<string>>(new Set());
   const reduce = useReducedMotion();
   const q = norm(query);
-  const rows = useMemo(() => TIMETABLE.filter((r) => matches(r, q)), [q]);
+  const rows = useMemo(() => SCHEDULE.filter((r) => matches(r, q)), [q]);
   // Group by colour line, in the order lines first appear. The line
   // name and colour are said once per group, never repeated per bus.
   const groups = useMemo(() => {
-    const map = new Map<string, TimetableRoute[]>();
+    const map = new Map<string, ScheduleRoute[]>();
     for (const r of rows) {
       const g = map.get(r.line);
       if (g) g.push(r); else map.set(r.line, [r]);
@@ -105,7 +105,7 @@ export function Timetable() {
     <>
       <div className="page-head">
         <div className="wrap">
-          <p className="eyebrow">(timetable)</p>
+          <p className="eyebrow">(schedule)</p>
           <h2>Every bus. Every stop. Every time.</h2>
           <p className="sub">
             Every bus leaves from Uyo Main Terminal and comes back there.
@@ -132,8 +132,8 @@ export function Timetable() {
           <div className="tt-table">
             <div className="tt-head" aria-hidden="true">
               <span>Bus</span><span>Goes to</span><span>Fare</span>
-              <span>Stops</span><span>Leaves terminal</span>
-              <span>Comes back</span><span />
+              <span>Stops</span><span>Departure time</span>
+              <span>Arrival time</span><span />
             </div>
             {groups.map(([line, buses]) => (
               <div key={line} className="tt-group">
@@ -166,8 +166,8 @@ export function Timetable() {
                       <span className="tt-cell-label">Stops</span>
                       {r.stops.length}
                     </span>
-                    <Times times={r.out} label="Leaves terminal" cls="tt-out" />
-                    <Times times={r.back} label="Comes back" cls="tt-back" />
+                    <Times times={r.out} label="Departure time" cls="tt-out" />
+                    <Times times={r.back} label="Arrival time" cls="tt-back" />
                     <span className="tt-chev" aria-hidden="true">
                       <i className="ri-arrow-down-s-line" />
                     </span>

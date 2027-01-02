@@ -1,4 +1,4 @@
-/* Timetable page + slide to pay. Same glass panels, fonts and
+/* Schedule page + slide to pay. Same glass panels, fonts and
    colours as the rest of Sanga. Remix Icon used here only. */
 
 /* Remix Icon 4.6.0, self-hosted subset (7 icons, 1 KB):
@@ -147,7 +147,7 @@
   .slide-confirm { max-width:none; min-width:0; width:100%; flex:none; }
 }
 
-/* Footer nav wraps now that Timetable joined it. */
+/* Footer nav wraps now that Schedule joined it. */
 .footer-nav { flex-wrap:wrap; }
 
 /* Colour groups: line said once, buses under it. */
