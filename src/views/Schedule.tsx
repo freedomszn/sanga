@@ -48,7 +48,7 @@ function StopRows({ route, query }: { route: ScheduleRoute; query: string }) {
     <div className="tt-stops">
       <div className="tt-stop-head" aria-hidden="true">
         <span>Stop</span><span>Other buses here</span>
-        <span>Departure time</span><span>Arrival time</span>
+        <span>Est. departure time</span><span>Est. arrival time</span>
       </div>
       {route.stops.map((s) => {
         const hit = query.length >= 2 && norm(s.name).includes(query);
@@ -63,8 +63,8 @@ function StopRows({ route, query }: { route: ScheduleRoute; query: string }) {
               {s.other.length >= 31 ? "Every bus"
                 : s.other.length ? s.other.join(", ") : "None"}
             </span>
-            <Times times={s.out} label="Departure time" />
-            <Times times={s.back} label="Arrival time" />
+            <Times times={s.out} label="Est. departure time" />
+            <Times times={s.back} label="Est. arrival time" />
           </div>
         );
       })}
@@ -139,7 +139,7 @@ export function Schedule() {
             <div className="tt-head" aria-hidden="true">
               <span>Bus</span><span>From</span><span>To</span><span>Fare</span>
               <span>Stops</span><span>Departure time</span>
-              <span>Arrival time</span><span />
+              <span>Est. arrival time</span><span />
             </div>
             {groups.map(([line, buses]) => (
               <div key={line} className="tt-group">
@@ -170,7 +170,7 @@ export function Schedule() {
                       {r.stops.length}
                     </span>
                     <Times times={r.out} label="Departure time" cls="tt-out" />
-                    <Times times={arrivalTimes(r)} label="Arrival time" cls="tt-back" />
+                    <Times times={arrivalTimes(r)} label="Est. arrival time" cls="tt-back" />
                     <span className="tt-chev" aria-hidden="true">
                       <i className="ri-arrow-down-s-line" />
                     </span>
