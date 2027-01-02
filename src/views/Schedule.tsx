@@ -147,14 +147,6 @@ export function Schedule() {
             </div>
             {groups.map(([line, buses]) => (
               <div key={line} className="tt-group">
-                <div className="tt-group-head">
-                  <i className="ri-bus-line" aria-hidden="true"
-                    style={{ color: LINE_COLOURS[line] ?? "var(--grey)" }} />
-                  <span className="tt-group-name">{line} Line</span>
-                  <span className="tt-group-count num">
-                    {buses.length} {buses.length === 1 ? "bus" : "buses"}
-                  </span>
-                </div>
                 {buses.map((r) => {
               const isOpen = open.has(r.bus);
               return (
@@ -164,9 +156,10 @@ export function Schedule() {
                     aria-label={`Bus ${r.bus} to ${r.dest}. ${isOpen ? "Hide" : "Show"} stops and times.`}
                     onClick={() => toggle(r.bus)}>
                     <span className="tt-bus">
-                      <i className="ri-bus-line tt-bus-icon" aria-hidden="true"
-                        style={{ color: LINE_COLOURS[r.line] ?? "var(--grey)" }} />
-                      <span className="tt-bus-num num">{r.bus}</span>
+                      <span className="tt-bus-num num"
+                        style={{ color: LINE_COLOURS[r.line] ?? "var(--ink)" }}>
+                        {r.bus}
+                      </span>
                     </span>
                     <span className="tt-from">
                       <span className="tt-cell-label">From</span>
