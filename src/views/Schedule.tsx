@@ -141,7 +141,7 @@ export function Schedule() {
         <div className="wrap">
           <div className="tt-table">
             <div className="tt-head" aria-hidden="true">
-              <span>Bus</span><span>Goes to</span><span>Fare</span>
+              <span>Bus</span><span>From</span><span>Goes to</span><span>Fare</span>
               <span>Stops</span><span>Departure time</span>
               <span>Arrival time</span><span />
             </div>
@@ -167,6 +167,10 @@ export function Schedule() {
                       <i className="ri-bus-line tt-bus-icon" aria-hidden="true"
                         style={{ color: LINE_COLOURS[r.line] ?? "var(--grey)" }} />
                       <span className="tt-bus-num num">{r.bus}</span>
+                    </span>
+                    <span className="tt-from">
+                      <span className="tt-cell-label">From</span>
+                      Uyo Main Terminal
                     </span>
                     <span className="tt-dest">{r.dest}</span>
                     <span className="tt-fare num">

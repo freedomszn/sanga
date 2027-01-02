@@ -165,3 +165,22 @@
   .tt-group-head { padding:22px 20px 4px; }
   .tt-bus { gap:7px; } .tt-bus-icon { font-size:19px; }
 }
+
+/* From column. Times sit at the top of their cell, never centred. */
+.tt-head, .tt-main { align-items:start;
+  grid-template-columns:104px 1.1fr 1.3fr 92px 56px 1.6fr 1.6fr 40px; }
+.tt-from { font-size:15px; line-height:140%; color:var(--body); }
+.tt-times { align-self:start; text-align:left; }
+@media (max-width: 1020px) {
+  .tt-main { grid-template-columns:88px 1fr auto 40px;
+    grid-template-areas:"bus dest fare chev" "bus from from chev"
+      "bus stops stops chev" "out out back back"; }
+  .tt-from { grid-area:from; font-size:14px; }
+  .tt-from .tt-cell-label { display:inline; margin:0 6px 0 0;
+    font-size:13px; }
+}
+@media (max-width: 760px) {
+  .tt-main { grid-template-columns:76px 1fr auto 40px;
+    grid-template-areas:"bus dest fare chev" "bus from from chev"
+      "bus stops stops chev" "out out out out" "back back back back"; }
+}
