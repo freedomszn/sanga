@@ -2,13 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SCHEDULE, type ScheduleRoute } from "../data/schedule";
 import { naira } from "../lib/format";
-
-const LINE_COLOURS: Record<string, string> = {
-  Gold: "#b8860b", Purple: "#7b4ba8", Blue: "#2563eb", Brown: "#8b5a2b",
-  Red: "#b4232a", Green: "#175c38", Pink: "#d1568a",
-  "Light Blue": "#4aa3d8", Orange: "#e07b24", Silver: "#8a9299",
-  "City Link Express": "#1b2420",
-};
+import { LINE_COLOURS } from "../lib/journey";
 
 const norm = (s: string) => s.toLowerCase().trim();
 

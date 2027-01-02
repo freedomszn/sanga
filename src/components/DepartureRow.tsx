@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { FEE, type Departure, type Route } from "../data/routes";
+import { FEE } from "../data/routes";
 import { naira, pad2 } from "../lib/format";
+import { fmtMins, LINE_COLOURS, TERMINAL, type Journey } from "../lib/journey";
 import { Arrow } from "./Arrow";
 import { SlideToConfirm } from "./SlideToConfirm";
 
 interface Props {
   index: number;
-  route: Route;
-  departure: Departure;
+  journey: Journey;
   gone: boolean;
   seats: number;
   open: boolean;
@@ -19,11 +19,14 @@ interface Props {
 
 const HOLD_SECONDS = 600;
 
-/** One departure. Time, spaces, price, Book. Opens into hold + pay. */
+/**
+ * One journey option. Departure time at the pickup stop, bus number
+ * in its line colour, From and To, Arrival time, price, Book.
+ * Opens into journey detail, hold and slide-to-pay.
+ * No invented availability: times at stops are estimates.
+ */
 export function DepartureRow(p: Props) {
-  const { route: r, departure: d } = p;
-  const sold = d.left === 0 || d.left < p.seats;
-  const dead = sold || p.gone;
+  const j = p.journey;
   const reduce = useReducedMotion();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -33,7 +36,8 @@ export function DepartureRow(p: Props) {
   const [holdLeft, setHoldLeft] = useState(HOLD_SECONDS);
   const [expired, setExpired] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
-  const total = r.fare * p.seats + FEE;
+  const total = j.fare * p.seats + FEE;
+  const change = j.legs.length > 1;
 
   useEffect(() => {
     if (!p.open) return;
@@ -66,23 +70,35 @@ export function DepartureRow(p: Props) {
   return (
     <div className={`dep-card${p.open ? " open" : ""}`}>
       <div className="dep-main">
-        <div>
-          <div className="dep-time num">{d.time}</div>
-          <div className="dep-route">Uyo Main Terminal to {r.dest}</div>
+        <div className="dep-when">
+          <div className="dep-time num">{fmtMins(j.dep)}</div>
+          <div className="dep-route">
+            {j.legs.map((l, i) => (
+              <span key={l.bus + l.dep}>
+                {i > 0 && " + "}
+                Bus{" "}
+                <b className="dep-bus num"
+                  style={{ color: LINE_COLOURS[l.line] ?? "var(--ink)" }}>
+                  {l.bus}
+                </b>
+              </span>
+            ))}
+            {" · "}{j.legs[0].from} to {j.legs[j.legs.length - 1].to}
+          </div>
+          <div className="dep-arr num">
+            Arrival time {fmtMins(j.arr)}
+            {change && <> · Change at {TERMINAL}</>}
+          </div>
         </div>
         {p.gone
           ? <span className="dep-spaces out">Gone</span>
-          : d.left === 0
-            ? <span className="dep-spaces out">Sold out</span>
-            : <span className={`dep-spaces${d.left <= 5 ? " low" : ""}`}>
-                {d.left} spaces left
-              </span>}
+          : <span className="dep-spaces">{change ? "1 change" : "Direct"}</span>}
         <div className="dep-price num">{naira(total)}
           <small>{p.seats > 1
-            ? `${naira(r.fare)} × ${p.seats} + ${naira(FEE)} fee`
-            : `${naira(r.fare)} fare + ${naira(FEE)} fee`}</small>
+            ? `${naira(j.fare)} × ${p.seats} + ${naira(FEE)} fee`
+            : `${naira(j.fare)} fare + ${naira(FEE)} fee`}</small>
         </div>
-        {!dead && (
+        {!p.gone && (
           <button className="cta dep-book" aria-expanded={p.open}
             onClick={p.onToggle}>
             {p.open ? "Close" : "Book"}
@@ -92,7 +108,7 @@ export function DepartureRow(p: Props) {
       </div>
 
       <AnimatePresence initial={false}>
-        {p.open && !dead && (
+        {p.open && !p.gone && (
           <motion.div className="detail"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
@@ -100,6 +116,35 @@ export function DepartureRow(p: Props) {
             transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}>
             <div className="detail-in">
               <div>
+                <div className="legs">
+                  {j.legs.map((l) => (
+                    <div className="leg" key={l.bus + l.dep}>
+                      <div className="leg-head">
+                        Bus{" "}
+                        <b className="dep-bus num"
+                          style={{ color: LINE_COLOURS[l.line] ?? "var(--ink)" }}>
+                          {l.bus}
+                        </b>
+                      </div>
+                      <div className="leg-line">
+                        <span>From</span><b>{l.from}</b>
+                      </div>
+                      <div className="leg-line">
+                        <span>To</span><b>{l.to}</b>
+                      </div>
+                      <div className="leg-line num">
+                        <span>Departure time</span><b>{fmtMins(l.dep)}</b>
+                      </div>
+                      <div className="leg-line num">
+                        <span>Arrival time</span><b>{fmtMins(l.arr)}</b>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="hold-note">
+                  Times at stops are estimates. Be at your stop a few
+                  minutes early.
+                </p>
                 {expired ? (
                   <>
                     <p className="hold-line">The hold ran out.</p>
@@ -110,26 +155,24 @@ export function DepartureRow(p: Props) {
                     </p>
                   </>
                 ) : (
-                  <>
-                    <p className="hold-line">
-                      {p.seats > 1 ? `${p.seats} spaces` : "Space"} held for you
-                      <span className="clock num" role="timer"
-                        aria-label={`${Math.floor(holdLeft / 60)} minutes ${holdLeft % 60} seconds left`}>
-                        {pad2(Math.floor(holdLeft / 60))}:{pad2(holdLeft % 60)}
-                      </span>
-                    </p>
-                    <p className="hold-note">
-                      Pay within 10 minutes and the space is yours.
-                      Your ticket is space on the bus.
-                    </p>
-                  </>
+                  <p className="hold-line">
+                    {p.seats > 1 ? `${p.seats} spaces` : "Space"} held for you
+                    <span className="clock num" role="timer"
+                      aria-label={`${Math.floor(holdLeft / 60)} minutes ${holdLeft % 60} seconds left`}>
+                      {pad2(Math.floor(holdLeft / 60))}:{pad2(holdLeft % 60)}
+                    </span>
+                  </p>
                 )}
               </div>
               <div>
-                <div className="split">
-                  <span>Fare{p.seats > 1 ? ` × ${p.seats}` : ""}</span>
-                  <b className="num">{naira(r.fare * p.seats)}</b>
-                </div>
+                {j.legs.map((l) => (
+                  <div className="split" key={l.bus + l.dep}>
+                    <span>
+                      Bus {l.bus} fare{p.seats > 1 ? ` × ${p.seats}` : ""}
+                    </span>
+                    <b className="num">{naira(l.fare * p.seats)}</b>
+                  </div>
+                ))}
                 <div className="split"><span>Sanga fee</span>
                   <b className="num">{naira(FEE)}</b></div>
                 <div className="split total"><span>Total</span>

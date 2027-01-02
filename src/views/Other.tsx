@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { FEE, type Ticket } from "../data/routes";
+import { SCHEDULE, type ScheduleRoute } from "../data/schedule";
 import {
-  CAPACITY, FEE, ROUTES, spaces, type Route, type Ticket,
-} from "../data/routes";
+  ALL_STOPS, findJourneys, fmtMins, routeByBus, TERMINAL, type Journey,
+} from "../lib/journey";
 import { makeRef, naira } from "../lib/format";
 import { TicketStub } from "../components/TicketStub";
 import { Arrow } from "../components/Arrow";
@@ -73,26 +75,38 @@ export function TicketView({ ticket }: { ticket: Ticket | null }) {
 }
 
 /*
-  WhatsApp booking in the bus-photo palette: chat cards, quick-reply
-  pills. Full flow: destination, time, hold, name and phone, pay,
-  ticket.
+  WhatsApp booking: real schedule data. Say where you enter and
+  where you get down, or just a destination from the terminal.
+  Full flow: journey, time, hold, name and phone, pay, ticket.
 */
 interface Line { who: "you" | "sanga"; msg: string }
 type Stage =
   | { step: "idle" }
-  | { step: "time"; route: Route }
-  | { step: "name"; route: Route; time: string }
-  | { step: "phone"; route: Route; time: string; name: string }
-  | { step: "pay"; route: Route; time: string; name: string; phone: string }
+  | { step: "time"; from: string; to: string; options: Journey[] }
+  | { step: "name"; from: string; to: string; journey: Journey }
+  | { step: "phone"; from: string; to: string; journey: Journey; name: string }
+  | { step: "pay"; from: string; to: string; journey: Journey;
+      name: string; phone: string }
   | { step: "done" };
+
+/** Featured destinations, real routes. */
+const FEATURED = ["032", "023", "011", "004", "015"]
+  .map((bus) => routeByBus(bus))
+  .filter((r): r is ScheduleRoute => r !== undefined && r.fare !== null);
+
+const tomorrowLabel = () =>
+  new Date(Date.now() + 864e5).toLocaleDateString(
+    "en-NG", { weekday: "long", day: "numeric", month: "long" });
 
 export function WhatsAppView({ incoming, onTicket }: {
   incoming: string | null;
   onTicket: (t: Ticket) => void;
 }) {
   const [lines, setLines] = useState<Line[]>([
-    { who: "sanga", msg: "Sanga here. Tell me where you are going and I " +
-      "will hold your space. UNIUYO, Eket, Oron, Ikot Ekpene or Abak." },
+    { who: "sanga", msg: "Sanga here. Tell me where you enter and " +
+      "where you get down, for example: Ndiya Junction to Eket. " +
+      "Or just say a destination, like Eket, and I will start " +
+      "from Uyo Main Terminal." },
   ]);
   const [input, setInput] = useState("");
   const [stage, setStage] = useState<Stage>({ step: "idle" });
@@ -105,21 +119,32 @@ export function WhatsAppView({ incoming, onTicket }: {
     setTimeout(() => setLines((l) => [...l, { who: "sanga", msg }]),
       reduce ? 0 : 350);
 
-  const offerTimes = (route: Route) => {
-    const opts = route.times
-      .map((time, i) => ({ time, left: spaces(ROUTES.indexOf(route), 1, i) }))
-      .filter((o) => o.left > 0).slice(0, 3);
-    if (!opts.length) {
-      say(`${route.dest} is full tomorrow. Try another destination, ` +
-        `or ask me again for the day after.`);
+  const offer = (from: string, to: string, wanted?: string) => {
+    const all = findJourneys(from, to);
+    if (!all.length) {
+      say(`No bus from ${from} to ${to} yet. Try another stop.`);
       setStage({ step: "idle" });
       return;
     }
-    say(`${route.dest} tomorrow: ` +
-      opts.map((o) => `${o.time} (${o.left} spaces)`).join(", ") +
-      `. Total ${naira(route.fare + FEE)}, that is ${naira(route.fare)} ` +
-      `fare and ${naira(FEE)} Sanga fee. Which time?`);
-    setStage({ step: "time", route });
+    if (wanted) {
+      const hit = all.find((j) => fmtMins(j.dep) === wanted);
+      if (hit) {
+        say(`Bus ${hit.legs.map((l) => l.bus).join(" + ")}, ` +
+          `${from} to ${to}, departure time ${fmtMins(hit.dep)}, ` +
+          `arrival time ${fmtMins(hit.arr)}. Total ` +
+          `${naira(hit.fare + FEE)}. What name goes on the ticket?`);
+        setStage({ step: "name", from, to, journey: hit });
+        return;
+      }
+    }
+    const options = all.slice(0, 4);
+    say(`${from} to ${to}, tomorrow. ` +
+      options.map((j) =>
+        `Bus ${j.legs.map((l) => l.bus).join(" + ")} at ` +
+        `${fmtMins(j.dep)}, total ${naira(j.fare + FEE)}`).join(". ") +
+      `. Which time? Times at stops are estimates, so be there ` +
+      `a few minutes early.`);
+    setStage({ step: "time", from, to, options });
   };
 
   const send = (text: string) => {
@@ -129,11 +154,15 @@ export function WhatsAppView({ incoming, onTicket }: {
     const lower = t.toLowerCase();
 
     if (stage.step === "time") {
-      const time = stage.route.times.find((x) => t.includes(x));
-      if (time) {
-        say(`${time} to ${stage.route.dest}, held for 10 minutes. ` +
+      const hit = stage.options.find((j) =>
+        t.includes(fmtMins(j.dep)) ||
+        t.includes(fmtMins(j.dep).replace(" ", "")));
+      if (hit) {
+        say(`Bus ${hit.legs.map((l) => l.bus).join(" + ")} at ` +
+          `${fmtMins(hit.dep)}, held for 10 minutes. ` +
           `What name goes on the ticket?`);
-        setStage({ step: "name", route: stage.route, time });
+        setStage({ step: "name", from: stage.from, to: stage.to,
+          journey: hit });
         return;
       }
       say("Reply with one of the times above and I will hold it.");
@@ -141,7 +170,8 @@ export function WhatsAppView({ incoming, onTicket }: {
     }
     if (stage.step === "name") {
       say(`Thank you, ${t.split(" ")[0]}. And the phone number for the ticket?`);
-      setStage({ step: "phone", route: stage.route, time: stage.time, name: t });
+      setStage({ step: "phone", from: stage.from, to: stage.to,
+        journey: stage.journey, name: t });
       return;
     }
     if (stage.step === "phone") {
@@ -149,39 +179,59 @@ export function WhatsAppView({ incoming, onTicket }: {
         say("That number looks short. Send the full phone number.");
         return;
       }
-      say(`Held: ${stage.time} to ${stage.route.dest} for ${stage.name}. ` +
-        `Pay ${naira(stage.route.fare + FEE)} by card or transfer? ` +
-        `Payment is in test mode for now, so no real money moves.`);
-      setStage({ step: "pay", route: stage.route, time: stage.time,
-        name: stage.name, phone: t });
+      const j = stage.journey;
+      say(`Held: Bus ${j.legs.map((l) => l.bus).join(" + ")}, ` +
+        `${stage.from} to ${stage.to} at ${fmtMins(j.dep)} for ` +
+        `${stage.name}. Pay ${naira(j.fare + FEE)} by card or ` +
+        `transfer? Payment is in test mode for now, so no real ` +
+        `money moves.`);
+      setStage({ step: "pay", from: stage.from, to: stage.to,
+        journey: j, name: stage.name, phone: t });
       return;
     }
     if (stage.step === "pay") {
       const method = /transfer/.test(lower) ? "transfer" : "card";
+      const j = stage.journey;
       const tk: Ticket = {
-        dest: stage.route.dest, time: stage.time, fare: stage.route.fare,
-        total: stage.route.fare + FEE, name: stage.name, phone: stage.phone,
+        dest: stage.to, from: stage.from, time: fmtMins(j.dep),
+        arrival: fmtMins(j.arr), date: tomorrowLabel(),
+        buses: j.legs.map((l) => l.bus), spaces: 1,
+        fare: j.fare, total: j.fare + FEE,
+        name: stage.name, phone: stage.phone,
         bookingRef: makeRef("SNG-"), ticketRef: makeRef("TKT-"), method,
       };
       setTicket(tk);
       onTicket(tk);
-      say(`Paid by ${method}. Your space is booked, ${stage.name.split(" ")[0]}. ` +
-        `Reference ${tk.bookingRef}. Show the ticket at boarding; ` +
-        `a screenshot works.`);
+      say(`Paid by ${method}. Your ticket is booked, ` +
+        `${stage.name.split(" ")[0]}. Reference ${tk.bookingRef}. ` +
+        `Be at ${stage.from} a few minutes before ${fmtMins(j.dep)}. ` +
+        `Show the ticket when you board; a screenshot works.`);
       setStage({ step: "done" });
       return;
     }
 
-    const route = ROUTES.find((r) =>
-      lower.includes(r.dest.split(" ")[0].toLowerCase()) ||
-      lower.includes(r.short.toLowerCase()));
-    if (route) { offerTimes(route); return; }
-    if (/seat|space|left/.test(lower)) {
-      say("Tell me the destination, for example: Eket tomorrow.");
+    // "I want to go from X to Y at 6:38 am" from the Book page.
+    const wanted = t.match(/(\d{1,2}:\d{2}\s*[ap]m)/i)?.[1]
+      ?.toLowerCase().replace(/\s+/, " ");
+    const named = ALL_STOPS.filter((s) =>
+      lower.includes(s.toLowerCase().split(" — ")[0]));
+    if (named.length >= 2) {
+      offer(named[0], named[1], wanted);
       return;
     }
-    say("I can check spaces and book for UNIUYO, Eket, Oron, " +
-      "Ikot Ekpene and Abak. Where are you going?");
+    const route = FEATURED.find((r) =>
+      lower.includes(r.dest.split(" ")[0].toLowerCase()));
+    if (route) {
+      offer(TERMINAL, route.stops[route.stops.length - 1].name, wanted);
+      return;
+    }
+    if (named.length === 1 && named[0] !== TERMINAL) {
+      offer(TERMINAL, named[0], wanted);
+      return;
+    }
+    say("Tell me where you enter and where you get down, for " +
+      "example: Ndiya Junction to Eket. Or say a destination: " +
+      FEATURED.map((r) => r.dest).join(", ") + ".");
   };
 
   useEffect(() => {
@@ -199,11 +249,9 @@ export function WhatsAppView({ incoming, onTicket }: {
 
   const quick: string[] =
     stage.step === "idle" || stage.step === "done"
-      ? ROUTES.map((r) => r.short)
+      ? FEATURED.map((r) => r.dest)
       : stage.step === "time"
-        ? stage.route.times
-            .filter((_, i) => spaces(ROUTES.indexOf(stage.route), 1, i) > 0)
-            .slice(0, 3)
+        ? stage.options.map((j) => fmtMins(j.dep))
         : stage.step === "pay"
           ? ["Pay by card", "Pay by transfer"]
           : [];
@@ -214,7 +262,9 @@ export function WhatsAppView({ incoming, onTicket }: {
         <div className="page-head-in">
           <p className="eyebrow">(whatsapp)</p>
           <h2>Book by chat</h2>
-          <p className="sub">Say where you are going. That is all.</p>
+          <p className="sub">
+            Say where you enter and where you get down. That is all.
+          </p>
         </div>
       </div>
       <section>
@@ -245,7 +295,7 @@ export function WhatsAppView({ incoming, onTicket }: {
             <input autoComplete="off" value={input}
               aria-label="Message Sanga"
               onChange={(e) => setInput(e.target.value)}
-              placeholder="I want to go to Eket" />
+              placeholder="Ndiya Junction to Eket" />
             <button className="cta" type="submit">
               Send
               <span className="disc"><Arrow /></span>
@@ -259,29 +309,24 @@ export function WhatsAppView({ incoming, onTicket }: {
   );
 }
 
-/* Company: four arms, today, ledger cards. */
+/* Company: four arms, today on the real schedule, ledger cards. */
 const ARMS: [string, string][] = [
   ["Bank", "Accounts and virtual cards behind every payment"],
   ["Checkout", "SNG- invoices, card or transfer, refunds, webhooks"],
-  ["Transport", "Departures, spaces left, 10-minute holds, tickets"],
+  ["Transport", "Routes, departure times, holds, tickets"],
   ["WhatsApp", "Plain-words booking on the Sanga line"],
 ];
 
 export function CompanyView({ ticket }: { ticket: Ticket | null }) {
-
   const events: [string, string, number][] = ticket ? [
     ["Agency credited", `${ticket.bookingRef} · fare`, ticket.fare],
     ["Sanga revenue", `${ticket.bookingRef} · fee`, FEE],
     ["Ticket issued", `${ticket.ticketRef} · ${ticket.method}`, ticket.total],
   ] : [];
 
-  const today = ROUTES.map((r, ri) => {
-    const left = r.times.reduce((sum, _, ti) => sum + spaces(ri, 0, ti), 0);
-    const capacity = r.times.length * CAPACITY;
-    return { r, ri, sold: capacity - left, capacity };
-  });
-  const soldTotal = today.reduce((s, t) => s + t.sold, 0);
-  const capTotal = today.reduce((s, t) => s + t.capacity, 0);
+  const operating = SCHEDULE.filter((r) => !r.comingSoon);
+  const departures = operating.reduce((s, r) => s + r.out.length, 0);
+  const arrivals = operating.reduce((s, r) => s + r.back.length, 0);
 
   return (
     <div>
@@ -289,7 +334,6 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
         <div className="page-head-in">
           <p className="eyebrow">(company)</p>
           <h2>Sanga, behind the scenes</h2>
-          
         </div>
       </div>
       <section>
@@ -310,20 +354,25 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
             <p className="eyebrow">(today)</p>
             <h2>Today</h2>
             <p className="sub num">
-              {soldTotal} of {capTotal} spaces sold across five routes.
+              {operating.length} buses running. {departures} departure
+              times from Uyo Main Terminal, {arrivals} journeys back.
             </p>
           </div>
           <div className="today-card">
-            {today.map(({ r, sold, capacity }) => (
-              <div className="today-row" key={r.code}>
+            {FEATURED.map((r) => (
+              <div className="today-row" key={r.bus}>
                 <div>
                   <div className="dest">{r.dest}</div>
                   <div className="meta">
-                    Route {r.code} · {r.times.length} departures ·{" "}
-                    {naira(r.fare)} fare
+                    Bus {r.bus} · {r.out.length} departures ·{" "}
+                    {r.fare !== null ? naira(r.fare) : ""} fare
                   </div>
                 </div>
-                <span className="sold num">{sold}/{capacity} sold</span>
+                <span className="sold num">
+                  first {fmtMins(
+                    Number(r.out[0].split(":")[0]) * 60 +
+                    Number(r.out[0].split(":")[1]))}
+                </span>
               </div>
             ))}
           </div>
@@ -334,12 +383,11 @@ export function CompanyView({ ticket }: { ticket: Ticket | null }) {
           <div className="head">
             <p className="eyebrow">(ledger)</p>
             <h2>Where the money goes</h2>
-            
           </div>
           <div className="ledger-card">
             {events.length === 0
               ? <p className="ledger-empty">No booking yet in this
-                  session. Book a space and the split appears here.</p>
+                  session. Book a ticket and the split appears here.</p>
               : events.map(([a, b, v]) => (
                 <div className="ledger-row" key={a}>
                   <div>

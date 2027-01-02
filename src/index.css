@@ -271,3 +271,52 @@ footer p { color:rgba(255,255,255,.65); font-size:15px; line-height:160%; margin
   html { scroll-behavior:auto; }
   * { transition:none !important; }
 }
+
+/* Real-data booking: any stop to any stop. */
+.search { grid-template-columns:1.2fr auto 1.2fr 1fr .7fr auto; }
+.swap { width:44px; height:44px; border-radius:50%; flex:none;
+  border:1px solid var(--line); background:rgba(255,255,255,.88);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--body); margin-bottom:4px; transition:.25s; }
+.swap:hover { color:var(--ink); border-color:var(--primary); }
+.field select { text-overflow:ellipsis; }
+.dep-when { flex:1; min-width:0; }
+.dep-bus { font-weight:500; }
+.dep-arr { color:var(--grey); font-size:14px; margin-top:4px; }
+.legs { display:flex; flex-direction:column; gap:24px; }
+.leg-head { font-family:var(--font-display); font-weight:500;
+  font-size:20px; letter-spacing:-.02em; margin-bottom:8px; }
+.leg-line { display:flex; justify-content:space-between; gap:24px;
+  padding:8px 0; border-bottom:1px solid var(--line);
+  font-size:15px; color:var(--body); }
+.leg-line b { color:var(--ink); font-weight:500; text-align:right; }
+.route-bus { font-family:var(--font-display); font-weight:500;
+  font-size:20px; letter-spacing:-.02em; }
+.head .note { margin-top:12px; max-width:560px; line-height:150%; }
+
+@media (max-width: 1020px) {
+  .search { grid-template-columns:1fr auto;
+    grid-template-areas:"from swap" "to to" "day spaces" "cta cta"; }
+  .from-field { grid-area:from; } .swap { grid-area:swap; align-self:end; }
+  .to-field { grid-area:to; } .day-field { grid-area:day; }
+  .spaces-field { grid-area:spaces; }
+  .search .cta { grid-area:cta; }
+}
+@media (max-width: 760px) {
+  .search { grid-template-columns:1fr auto;
+    grid-template-areas:"from swap" "to to" "day spaces" "cta cta"; }
+  .dep-when { flex:1 1 100%; }
+  .dep-route, .dep-arr { overflow-wrap:anywhere; }
+}
+@media (max-width: 480px) {
+  .wrap, .header-in { padding:0 16px; }
+  .hero-panel { padding:40px 16px 24px; }
+  .search { padding:16px; gap:12px; }
+  .dep-main { padding:20px; gap:12px; }
+  .dep-time { font-size:28px; }
+  .detail-in { padding:20px; }
+  .stub { padding:32px 20px; }
+  .route-card { padding:24px; }
+  .today-card, .ledger-card { padding:8px 20px; }
+  .today-row, .ledger-row { gap:16px; }
+}

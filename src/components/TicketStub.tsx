@@ -41,10 +41,17 @@ export function TicketStub({ ticket }: { ticket: Ticket }) {
       transition={{ duration: reduce ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}>
       <div>
         <p className="eyebrow">(your ticket)</p>
-        <div className="route">Uyo to {ticket.dest}</div>
+        <div className="route">
+          {ticket.from ?? "Uyo Main Terminal"} to {ticket.dest}
+        </div>
         <div className="big num">{ticket.time}</div>
         <div className="meta">
-          {ticket.name} · {ticket.phone}<br />
+          {ticket.buses && <>Bus {ticket.buses.join(" + ")} · </>}
+          {ticket.date && <>{ticket.date} · </>}
+          {ticket.arrival && <>Arrival time {ticket.arrival}<br /></>}
+          {ticket.name} · {ticket.phone}
+          {ticket.spaces && ticket.spaces > 1
+            ? <> · {ticket.spaces} spaces</> : null}<br />
           Paid {naira(ticket.total)} by {ticket.method} ({naira(ticket.fare)} fare
           + {naira(FEE)} fee)<br />
           Show this at boarding. A screenshot works.

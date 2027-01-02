@@ -19,8 +19,6 @@ const viewFromPath = (path: string): View => {
 export default function App() {
   const [view, setView] = useState<View>(() =>
     viewFromPath(window.location.pathname));
-  const [routeIdx, setRouteIdx] = useState(0);
-  const [day, setDay] = useState(0);
   const [ticket, setTicket] = useState<Ticket | null>(() => {
     try {
       const raw = localStorage.getItem("sanga-ticket");
@@ -63,8 +61,7 @@ export default function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.3 }}>
             {view === "book" && (
-              <Book routeIdx={routeIdx} day={day} ticket={ticket}
-                onRoute={setRouteIdx} onDay={setDay} onTicket={saveTicket}
+              <Book ticket={ticket} onTicket={saveTicket}
                 onWhatsAppBook={(msg) => {
                   setWaIncoming(`${msg} · ${Date.now()}`);
                   navigate("whatsapp");
