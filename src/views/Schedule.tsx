@@ -41,7 +41,9 @@ function Times({ times, label, cls = "" }: { times: string[]; label: string; cls
     <span className={`tt-times ${cls}`}>
       <span className="tt-cell-label">{label}</span>
       {times.length
-        ? <span className="num">{times.map(fmt).join("  ·  ")}</span>
+        ? <span className="tt-time-list num">
+            {times.map((t) => <span key={t} className="tt-time">{fmt(t)}</span>)}
+          </span>
         : <span className="tt-none">No times yet</span>}
     </span>
   );
@@ -141,7 +143,7 @@ export function Schedule() {
         <div className="wrap">
           <div className="tt-table">
             <div className="tt-head" aria-hidden="true">
-              <span>Bus</span><span>Goes to</span><span>Fare</span>
+              <span>Bus</span><span>From / To</span><span>Fare</span>
               <span>Stops</span><span>Departure time</span>
               <span>Arrival time</span><span />
             </div>
@@ -168,7 +170,13 @@ export function Schedule() {
                         style={{ color: LINE_COLOURS[r.line] ?? "var(--grey)" }} />
                       <span className="tt-bus-num num">{r.bus}</span>
                     </span>
-                    <span className="tt-dest">{r.dest}</span>
+                    <span className="tt-dest">
+                      <span className="tt-from">Uyo Terminal</span>
+                      <span className="tt-to">
+                        <i className="ri-arrow-right-line" aria-hidden="true" />
+                        {r.dest}
+                      </span>
+                    </span>
                     <span className="tt-fare num">
                       {r.fare ? naira(r.fare) : "Coming soon"}
                     </span>

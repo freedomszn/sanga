@@ -165,3 +165,46 @@
   .tt-group-head { padding:22px 20px 4px; }
   .tt-bus { gap:7px; } .tt-bus-icon { font-size:19px; }
 }
+
+/* From terminal, to destination. Ash numbers, arranged times. */
+.tt-dest { display:flex; flex-direction:column; gap:3px; }
+.tt-from { font-size:13px; color:var(--grey); }
+.tt-to { display:inline-flex; align-items:center; gap:7px; }
+.tt-to i { color:var(--grey); font-size:15px; flex:none; }
+.tt-bus-num { color:#8f948f; }
+.tt-stop-count, .tt-group-count { color:#9aa09a; }
+.tt-time-list { display:flex; flex-wrap:wrap; gap:6px; }
+.tt-time { min-width:76px; text-align:center; padding:4px 8px;
+  border-radius:var(--pill); background:rgba(143,148,143,.10);
+  color:#6f756f; font-size:13px; line-height:150%; white-space:nowrap; }
+.tt-stops .tt-time { min-width:72px; }
+
+/* Small phones first: clean from 325px up. */
+@media (max-width: 480px) {
+  .wrap { padding:0 16px; }
+  .tt-main { padding:18px 16px; gap:12px;
+    grid-template-columns:64px 1fr auto 36px; }
+  .tt-bus-num { font-size:21px; }
+  .tt-bus-icon { font-size:17px; }
+  .tt-dest { font-size:14px; }
+  .tt-from { font-size:12px; }
+  .tt-fare { font-size:15px; }
+  .tt-chev { width:36px; height:36px; font-size:18px; }
+  .tt-group-head { padding:20px 16px 2px; }
+  .tt-group-name { font-size:18px; }
+  .tt-time { min-width:70px; font-size:12.5px; padding:3px 7px; }
+  .tt-stops { padding:6px 10px 20px; }
+  .tt-stop { padding:12px 6px; gap:12px; }
+  .tt-search { height:52px; padding:0 18px; }
+}
+@media (max-width: 360px) {
+  .wrap { padding:0 12px; }
+  .tt-main { padding:16px 12px; gap:10px;
+    grid-template-columns:58px 1fr auto 34px; }
+  .tt-bus { gap:5px; } .tt-bus-num { font-size:19px; }
+  .tt-bus-icon { font-size:15px; }
+  .tt-fare { font-size:14px; }
+  .tt-chev { width:34px; height:34px; }
+  .tt-group-head { padding:18px 12px 2px; }
+  .tt-time { min-width:66px; }
+}
