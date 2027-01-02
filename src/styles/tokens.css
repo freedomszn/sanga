@@ -33,11 +33,11 @@
   --primary: #175c38;
   --primary-hover: #124a2d;
   --primary-soft: #e7f0e8;
-  --accent: #b4232a;
-  --accent-hover: #9c1e24;
-  --accent-soft: #fbeae9;
-  --accent-ink: #8f1d22;
-  --accent-on-dark: #ffb3ab;
+  --accent: #c75b21;
+  --accent-hover: #ad4e1b;
+  --accent-soft: #fbefe3;
+  --accent-ink: #9a4718;
+  --accent-on-dark: #ffc79a;
   --error: #b42318;
   --glass: rgba(255, 255, 255, .8);
   --glass-soft: rgba(251, 248, 241, .78);
