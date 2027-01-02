@@ -1,7 +1,9 @@
 @import "./styles/tokens.css";
 @import "./styles/timetable.css";
 * { margin:0; padding:0; box-sizing:border-box; }
-html { scroll-behavior:smooth; }
+html { scroll-behavior:smooth; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent; }
+body, button, a, input, select, textarea, label { touch-action:manipulation; }
 body { font-family:var(--font); font-weight:500; color:var(--ink);
   background:var(--paper); -webkit-font-smoothing:antialiased;
   letter-spacing:-.005em; }
