@@ -47,7 +47,7 @@ function StopRows({ route, query }: { route: ScheduleRoute; query: string }) {
   return (
     <div className="tt-stops">
       <div className="tt-stop-head" aria-hidden="true">
-        <span>Stop</span><span>Bus ID</span>
+        <span>Stop</span><span>Bus No.</span>
         <span>Est. departure time</span><span>Est. arrival time</span>
       </div>
       {route.stops.map((s) => {
@@ -59,8 +59,8 @@ function StopRows({ route, query }: { route: ScheduleRoute; query: string }) {
               {s.name}
             </span>
             <span className="tt-other num">
-              <span className="tt-cell-label">Bus ID</span>
-              {s.other.length >= 31 ? "Every bus"
+              <span className="tt-cell-label">Bus No.</span>
+              {s.other.length >= 31 ? "All buses"
                 : s.other.length ? s.other.join(", ") : "None"}
             </span>
             <Times times={s.out} label="Est. departure time" />
@@ -112,9 +112,9 @@ export function Schedule() {
       <div className="page-head">
         <div className="wrap">
           <p className="eyebrow">(schedule)</p>
-          <h2>Every bus. Every stop. Every time.</h2>
+          <h2>All buses. Every stop. Every time.</h2>
           <p className="sub">
-            Every bus leaves from Uyo Main Terminal and comes back there.
+            All buses leaves from Uyo Main Terminal and comes back there.
             Every stop is for entering and getting down. Times at stops
             in between are estimates, so be there a few minutes early.
           </p>
