@@ -23,7 +23,7 @@ export interface Ticket {
   method: "card" | "transfer";
 }
 
-export type View = "book" | "ticket" | "whatsapp" | "company";
+export type View = "book" | "timetable" | "ticket" | "whatsapp" | "company";
 
 /** Routes from Uyo Main Terminal. */
 export const ROUTES: Route[] = [

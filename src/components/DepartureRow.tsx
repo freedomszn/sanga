@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { FEE, type Departure, type Route } from "../data/routes";
 import { naira, pad2 } from "../lib/format";
 import { Arrow } from "./Arrow";
+import { SlideToConfirm } from "./SlideToConfirm";
 
 interface Props {
   index: number;
@@ -28,6 +29,7 @@ export function DepartureRow(p: Props) {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [paying, setPaying] = useState<"card" | "transfer" | null>(null);
+  const [method, setMethod] = useState<"card" | "transfer">("card");
   const [holdLeft, setHoldLeft] = useState(HOLD_SECONDS);
   const [expired, setExpired] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -49,15 +51,16 @@ export function DepartureRow(p: Props) {
 
   const rehold = () => { setHoldLeft(HOLD_SECONDS); setExpired(false); };
 
-  const attempt = (method: "card" | "transfer") => {
-    if (expired) { setError("The hold ran out. Hold the space again."); return; }
-    if (!name.trim()) { setError("Enter your name."); nameRef.current?.focus(); return; }
+  const attempt = (m: "card" | "transfer"): boolean => {
+    if (expired) { setError("The hold ran out. Hold the space again."); return false; }
+    if (!name.trim()) { setError("Enter your name."); nameRef.current?.focus(); return false; }
     if (phone.replace(/\D/g, "").length < 7) {
-      setError("Enter your phone number."); return;
+      setError("Enter your phone number."); return false;
     }
     setError(null);
-    setPaying(method);
-    setTimeout(() => p.onPay(method, name, phone), reduce ? 0 : 700);
+    setPaying(m);
+    setTimeout(() => p.onPay(m, name, phone), reduce ? 0 : 700);
+    return true;
   };
 
   return (
@@ -144,22 +147,31 @@ export function DepartureRow(p: Props) {
                     <input id={`g-phone-${p.index}`} inputMode="tel"
                       placeholder="0916 000 0000" autoComplete="tel"
                       value={phone} onChange={(e) => setPhone(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === "Enter") attempt("card"); }} />
+                      onKeyDown={(e) => { if (e.key === "Enter") attempt(method); }} />
                   </div>
                 </div>
 
                 {error && <p className="error" role="alert">{error}</p>}
 
                 <div className="pay-row">
-                  <button className="cta" disabled={paying !== null}
-                    onClick={() => attempt("card")}>
-                    {paying === "card" ? "Paying…" : `Pay ${naira(total)}`}
-                    <span className="disc"><Arrow /></span>
-                  </button>
-                  <button className="u-link" disabled={paying !== null}
-                    onClick={() => attempt("transfer")}>
-                    {paying === "transfer" ? "Paying…" : "Pay by transfer"}
-                  </button>
+                  <div className="pay-methods" role="group"
+                    aria-label="How will you pay?">
+                    {(["card", "transfer"] as const).map((m) => (
+                      <button key={m} type="button"
+                        className={method === m ? "active" : ""}
+                        aria-pressed={method === m}
+                        disabled={paying !== null}
+                        onClick={() => setMethod(m)}>
+                        {m === "card" ? "Card" : "Transfer"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="pay-row">
+                  <SlideToConfirm
+                    label={`Slide to pay ${naira(total)}`}
+                    doneLabel="Paid. Ticket coming"
+                    onConfirm={() => attempt(method)} />
                   <button className="u-link" disabled={paying !== null}
                     onClick={p.onWhatsApp}>
                     Book on WhatsApp <Arrow />

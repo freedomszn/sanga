@@ -1,0 +1,151 @@
+/* Timetable page + slide to pay. Same glass panels, fonts and
+   colours as the rest of Sanga. Remix Icon used here only. */
+
+/* Remix Icon 4.6.0, self-hosted subset (7 icons, 1 KB):
+   public/fonts/remixicon-subset.woff2 */
+@font-face { font-family:"remixicon"; font-display:swap;
+  src:url("/fonts/remixicon-subset.woff2") format("woff2"); }
+[class^="ri-"], [class*=" ri-"] { font-family:"remixicon" !important;
+  font-style:normal; -webkit-font-smoothing:antialiased; line-height:1; }
+.ri-bus-line:before { content:"\eb13"; }
+.ri-time-line:before { content:"\f20f"; }
+.ri-map-pin-line:before { content:"\ef14"; }
+.ri-search-line:before { content:"\f0d1"; }
+.ri-arrow-down-s-line:before { content:"\ea4e"; }
+.ri-check-line:before { content:"\eb7b"; }
+.ri-arrow-right-line:before { content:"\ea6c"; }
+
+/* Search */
+.tt-search { display:flex; align-items:center; gap:12px; margin-top:36px;
+  max-width:560px; height:56px; padding:0 22px; border-radius:var(--pill);
+  background:var(--glass); backdrop-filter:blur(14px);
+  border:1px solid var(--glass-line); box-shadow:var(--shadow); }
+.tt-search i { font-size:20px; color:var(--grey); flex:none; }
+.tt-search input { flex:1; min-width:0; border:0; background:none;
+  font-size:16px; outline:none; }
+.tt-search input::placeholder { color:var(--grey); }
+.tt-count { font-size:14px; color:var(--primary); background:var(--primary-soft);
+  padding:6px 12px; border-radius:var(--pill); white-space:nowrap; }
+
+/* Table */
+.tt-section { padding-top:56px; }
+.tt-table { background:var(--glass); backdrop-filter:blur(14px);
+  border:1px solid var(--glass-line); border-radius:var(--radius);
+  overflow:hidden; }
+.tt-head, .tt-main { display:grid; align-items:center; gap:20px;
+  grid-template-columns:104px 1.5fr 92px 56px 1.7fr 1.7fr 40px;
+  padding:18px 28px; }
+.tt-head { font-size:13px; color:var(--grey);
+  border-bottom:1px solid var(--line); }
+.tt-row { border-bottom:1px solid var(--line); }
+.tt-row:last-child { border-bottom:0; }
+.tt-row.open { background:rgba(255,255,255,.45); }
+.tt-main { width:100%; text-align:left; padding-top:22px; padding-bottom:22px;
+  transition:background .25s; }
+.tt-main:hover { background:rgba(255,255,255,.5); }
+.tt-bus { display:flex; flex-direction:column; gap:5px; }
+.tt-bus-num { font-family:var(--font-display); font-weight:500;
+  font-size:28px; letter-spacing:-.03em; line-height:1; }
+.tt-line { display:inline-flex; align-items:center; gap:7px;
+  font-size:13px; color:var(--body); }
+.tt-dot { width:9px; height:9px; border-radius:50%; flex:none;
+  font-style:normal; }
+.tt-dest { font-size:16px; line-height:140%; }
+.tt-fare { font-size:17px; white-space:nowrap; }
+.tt-row.soon .tt-fare { color:var(--grey); font-size:15px; }
+.tt-stop-count { color:var(--body); font-size:16px; }
+.tt-times { font-size:14px; line-height:170%; color:var(--body);
+  overflow-wrap:anywhere; }
+.tt-none { color:var(--grey); }
+.tt-cell-label { display:none; }
+.tt-chev { width:40px; height:40px; border-radius:50%; flex:none;
+  border:1px solid var(--line); display:flex; align-items:center;
+  justify-content:center; font-size:20px; color:var(--body);
+  transition:transform .35s var(--ease), background .25s, color .25s; }
+.tt-row.open .tt-chev { transform:rotate(180deg);
+  background:var(--primary); color:#fff; border-color:var(--primary); }
+.tt-empty { padding:64px 28px; text-align:center; color:var(--body); }
+.tt-empty i { font-size:36px; color:var(--grey); display:block;
+  margin-bottom:16px; }
+.tt-empty p { font-size:16px; }
+.tt-source { display:flex; align-items:center; gap:9px; margin-top:24px;
+  font-size:14px; color:var(--grey); }
+.tt-source i { font-size:17px; }
+
+/* Expanded stops */
+.tt-stops { border-top:1px solid var(--line); padding:10px 28px 26px; }
+.tt-stop-head, .tt-stop { display:grid; gap:20px; align-items:start;
+  grid-template-columns:1.5fr 1fr 1.7fr 1.7fr; padding:13px 12px; }
+.tt-stop-head { font-size:13px; color:var(--grey); padding-top:18px; }
+.tt-stop { border-top:1px solid rgba(221,216,201,.6); border-radius:12px; }
+.tt-stop.hit { background:var(--primary-soft); border-top-color:transparent; }
+.tt-stop-name { font-size:16px; line-height:140%;
+  display:flex; align-items:flex-start; gap:8px; }
+.tt-stop-name i { color:var(--primary); font-size:18px; margin-top:1px; }
+.tt-other { font-size:14px; line-height:170%; color:var(--body);
+  overflow-wrap:anywhere; }
+.tt-note { font-size:14px; color:var(--grey); padding:18px 12px 0; }
+
+/* Slide to pay */
+.pay-methods { display:inline-flex; gap:4px; padding:4px;
+  border:1px solid var(--line); border-radius:var(--pill);
+  background:rgba(255,255,255,.6); }
+.pay-methods button { padding:9px 20px; border-radius:var(--pill);
+  font-size:15px; color:var(--body); transition:background .25s, color .25s; }
+.pay-methods button.active { background:var(--primary); color:#fff; }
+.slide-confirm { position:relative; container-type:inline-size;
+  height:56px; border-radius:var(--pill); overflow:hidden;
+  background:var(--band); border:1px solid var(--line);
+  touch-action:none; user-select:none; -webkit-user-select:none;
+  cursor:grab; flex:1; min-width:250px; max-width:420px; }
+.slide-confirm:active { cursor:grabbing; }
+.slide-confirm.off { opacity:.55; cursor:default; }
+.slide-fill { position:absolute; inset:0 auto 0 0;
+  background:var(--accent); border-radius:var(--pill); }
+.slide-confirm.done .slide-fill { background:var(--primary); }
+.slide-label { position:absolute; inset:0; display:flex;
+  align-items:center; justify-content:center; padding-left:40px;
+  font-size:16px; color:var(--ink); pointer-events:none;
+  white-space:nowrap; }
+.slide-confirm.done .slide-label { color:#fff; padding-left:0; }
+.slide-knob { position:absolute; top:3px; left:4px; width:48px; height:48px;
+  border-radius:50%; background:#fff; color:var(--accent);
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; box-shadow:0 2px 10px rgba(27,36,32,.18);
+  cursor:grab; touch-action:none; }
+.slide-confirm.done .slide-knob { color:var(--primary); }
+
+@media (max-width: 1020px) {
+  .tt-head { display:none; }
+  .tt-main { grid-template-columns:88px 1fr auto 40px;
+    grid-template-areas:"bus dest fare chev" "bus stops stops chev"
+      "out out back back"; row-gap:10px; }
+  .tt-bus { grid-area:bus; } .tt-dest { grid-area:dest; }
+  .tt-fare { grid-area:fare; } .tt-chev { grid-area:chev; }
+  .tt-stop-count { grid-area:stops; }
+  .tt-main .tt-out { grid-area:out; }
+  .tt-main .tt-back { grid-area:back; }
+  .tt-cell-label { display:block; font-size:12px; color:var(--grey);
+    margin-bottom:3px; }
+  .tt-stop-count .tt-cell-label { display:inline; margin:0 6px 0 0;
+    font-size:13px; }
+  .tt-stop-head { display:none; }
+  .tt-stop { grid-template-columns:1fr 1fr; row-gap:10px; }
+  .tt-stop-name, .tt-other { grid-column:1 / -1; }
+}
+@media (max-width: 760px) {
+  .tt-search { max-width:none; }
+  .tt-section { padding-top:40px; }
+  .tt-main { padding:20px; gap:14px;
+    grid-template-columns:76px 1fr auto 40px;
+    grid-template-areas:"bus dest fare chev" "bus stops stops chev"
+      "out out out out" "back back back back"; }
+  .tt-bus-num { font-size:24px; }
+  .tt-dest { font-size:15px; }
+  .tt-stops { padding:6px 14px 22px; }
+  .tt-stop { padding:14px 8px; }
+  .slide-confirm { max-width:none; min-width:0; width:100%; flex:none; }
+}
+
+/* Footer nav wraps now that Timetable joined it. */
+.footer-nav { flex-wrap:wrap; }

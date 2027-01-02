@@ -1,12 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import type { Ticket, View } from "./data/routes";
 import { Header, Footer } from "./components/Header";
 import { Book } from "./views/Book";
+import { Timetable } from "./views/Timetable";
 import { CompanyView, TicketView, WhatsAppView } from "./views/Other";
 
+const PATHS: Record<View, string> = {
+  book: "/", timetable: "/timetable", ticket: "/ticket",
+  whatsapp: "/whatsapp", company: "/company",
+};
+const viewFromPath = (path: string): View =>
+  (Object.entries(PATHS).find(([, p]) => p === path)?.[0] as View) ?? "book";
+
 export default function App() {
-  const [view, setView] = useState<View>("book");
+  const [view, setView] = useState<View>(() =>
+    viewFromPath(window.location.pathname));
   const [routeIdx, setRouteIdx] = useState(0);
   const [day, setDay] = useState(0);
   const [ticket, setTicket] = useState<Ticket | null>(() => {
@@ -24,9 +33,21 @@ export default function App() {
   const reduce = useReducedMotion();
 
   const navigate = (v: View) => {
+    if (window.location.pathname !== PATHS[v]) {
+      window.history.pushState(null, "", PATHS[v]);
+    }
     setView(v);
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   };
+
+  useEffect(() => {
+    const onPop = () => {
+      setView(viewFromPath(window.location.pathname));
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -46,6 +67,7 @@ export default function App() {
                   navigate("whatsapp");
                 }} />
             )}
+            {view === "timetable" && <Timetable />}
             {view === "ticket" && <TicketView ticket={ticket} />}
             {view === "whatsapp" && (
               <WhatsAppView onTicket={saveTicket}
