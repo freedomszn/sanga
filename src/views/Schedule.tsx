@@ -143,7 +143,7 @@ export function Schedule() {
         <div className="wrap">
           <div className="tt-table">
             <div className="tt-head" aria-hidden="true">
-              <span>Bus</span><span>From</span><span>Goes to</span><span>Fare</span>
+              <span>Bus</span><span>From</span><span>To</span><span>Fare</span>
               <span>Stops</span><span>Departure time</span>
               <span>Arrival time</span><span />
             </div>
