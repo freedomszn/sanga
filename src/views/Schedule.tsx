@@ -41,7 +41,9 @@ function Times({ times, label, cls = "" }: { times: string[]; label: string; cls
     <span className={`tt-times ${cls}`}>
       <span className="tt-cell-label">{label}</span>
       {times.length
-        ? <span className="num">{times.map(fmt).join("  ·  ")}</span>
+        ? <span className="tt-time-list num">
+            {times.map((t) => <span key={t} className="tt-time">{fmt(t)}</span>)}
+          </span>
         : <span className="tt-none">No times yet</span>}
     </span>
   );

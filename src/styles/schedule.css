@@ -184,3 +184,11 @@
     grid-template-areas:"bus dest fare chev" "bus from from chev"
       "bus stops stops chev" "out out out out" "back back back back"; }
 }
+
+/* Times arranged: one time per slot, aligned in columns. */
+.tt-time-list { display:grid; grid-template-columns:repeat(2, minmax(72px, auto));
+  justify-content:start; column-gap:18px; row-gap:5px; }
+.tt-time { white-space:nowrap; line-height:150%; }
+@media (max-width: 1020px) {
+  .tt-time-list { grid-template-columns:repeat(auto-fill, minmax(72px, auto)); }
+}
